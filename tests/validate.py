@@ -3,11 +3,11 @@ import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-component = root / "custom_components" / "toyota_vehicle_manager"
+component = root / "custom_components" / "toyota_garage_manager"
 manifest = json.loads((component / "manifest.json").read_text())
 assert manifest["domain"] == component.name
 assert manifest["config_flow"] is True
-assert (component / "toyota-vehicle-card.js").is_file()
+assert (component / "toyota-garage-card.js").is_file()
 assert json.loads((root / "hacs.json").read_text())["name"]
 for file in component.rglob("*.json"):
     json.loads(file.read_text())

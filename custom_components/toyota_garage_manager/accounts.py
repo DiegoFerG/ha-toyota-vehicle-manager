@@ -9,7 +9,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): "toyota_vehicle_manager/accounts"}
+    {vol.Required("type"): "toyota_garage_manager/accounts"}
 )
 @callback
 def websocket_accounts(hass, connection, msg):
@@ -20,6 +20,7 @@ def websocket_accounts(hass, connection, msg):
     entries = sorted(hass.config_entries.async_entries("toyota"), key=lambda e: e.entry_id)
     for index, entry in enumerate(entries, start=1):
         grouped = {}
+        keys = {}
         for item in er.async_entries_for_config_entry(entities, entry.entry_id):
             if item.platform != "toyota" or not item.device_id:
                 continue
@@ -28,6 +29,9 @@ def websocket_accounts(hass, connection, msg):
             ):
                 continue
             grouped.setdefault(item.device_id, []).append(item.entity_id)
+            if item.translation_key:
+                domain = item.entity_id.split(".", 1)[0]
+                keys.setdefault(item.device_id, {})[f"{domain}.{item.translation_key}"] = item.entity_id
         vehicles = []
         for device_id, entity_ids in sorted(grouped.items()):
             device = devices.async_get(device_id)
@@ -36,7 +40,15 @@ def websocket_accounts(hass, connection, msg):
             name = device.name_by_user or device.name
             if not name or re.fullmatch(r"[A-HJ-NPR-Z0-9]{17}", name, re.I) or "@" in name:
                 name = f"Vehículo {len(vehicles) + 1}"
-            vehicles.append({"id": device_id, "name": name, "entities": sorted(entity_ids)})
+            mapped = keys.setdefault(device_id, {})
+            for domain in ("climate", "lock", "device_tracker"):
+                candidates = [eid for eid in entity_ids if eid.startswith(domain + ".")]
+                if len(candidates) == 1:
+                    mapped[domain + ".__single"] = candidates[0]
+                    if domain == "climate":
+                        mapped.setdefault("climate.climate", candidates[0])
+            vehicles.append({"id": device_id, "name": name, "entities": sorted(entity_ids),
+                             "keys": mapped})
         if vehicles or connection.user.is_admin:
             accounts.append({
                 "id": entry.entry_id,

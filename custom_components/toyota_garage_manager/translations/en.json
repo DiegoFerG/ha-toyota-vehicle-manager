@@ -1,0 +1,20 @@
+{
+  "title": "Toyota Garage Manager",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Toyota Garage Manager",
+        "description": "Configure your accounts in Toyota Connected Services first."
+      }
+    },
+    "abort": {"single_instance_allowed": "The manager is already configured."}
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vehicles and accounts",
+        "description": "Select the source account for each vehicle. Remote temperature settings are disabled by default."
+      }
+    }
+  }
+}

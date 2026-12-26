@@ -1,0 +1,20 @@
+{
+  "title": "Toyota Garage Manager",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Toyota Garage Manager",
+        "description": "Configura primero las cuentas en Toyota Connected Services. Este gestor utiliza sus vehículos y controles."
+      }
+    },
+    "abort": {"single_instance_allowed": "El gestor ya está configurado."}
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vehículos y cuentas",
+        "description": "Selecciona la cuenta de origen de cada vehículo. La consigna remota está deshabilitada por defecto."
+      }
+    }
+  }
+}

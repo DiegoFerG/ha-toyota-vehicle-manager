@@ -1,0 +1,54 @@
+refresh_vehicle:
+  name: Actualizar vehículo
+  fields:
+    vin:
+      required: true
+      selector:
+        text:
+    timeout_seconds:
+      default: 60
+      selector:
+        number:
+          min: 10
+          max: 120
+          unit_of_measurement: s
+lock_vehicle:
+  name: Bloquear vehículo
+  fields: &vehicle_fields
+    vin:
+      required: true
+      selector:
+        text:
+    timeout_seconds:
+      default: 60
+      selector:
+        number:
+          min: 10
+          max: 120
+          unit_of_measurement: s
+unlock_vehicle:
+  name: Desbloquear vehículo
+  fields: *vehicle_fields
+start_climate:
+  name: Encender climatización
+  fields: *vehicle_fields
+stop_climate:
+  name: Apagar climatización
+  fields: *vehicle_fields
+set_temperature:
+  name: Preparar consigna de climatización
+  fields:
+    vin:
+      required: true
+      selector:
+        text:
+    temperature:
+      required: true
+      selector:
+        number:
+          min: 16
+          max: 30
+          step: 0.5
+          unit_of_measurement: °C
+discover:
+  name: Consultar vehículos disponibles

@@ -1,13 +1,17 @@
 # Historial de cambios
 
+## 0.3.0-beta.1
+
+- Dominio y nombres de tarjetas independientes del gestor local.
+- Recuperación de la tarjeta clásica y traslado del gestor de operaciones,
+  sensores, consignas y persistencia.
+- Selección de cuenta por vehículo y comprobación de fuentes ambiguas.
+- Migración pendiente de validación en una instancia real de Home Assistant.
+
 ## 0.2.0
 
-- Selección de cuenta y vehículo en la tarjeta.
-- Configuración de cuenta y vehículo predeterminados en el editor.
-- Nombres personalizados de cuenta y descubrimiento mediante el registro de HA.
+- Selector de cuentas y vehículos en la tarjeta alternativa.
 
 ## 0.1.0
 
-- Tarjetas compacta y detallada con detección por dispositivo.
-- Registro del recurso y configuración desde Home Assistant.
-- Avisos de dependencia y actualización manual opcional.
+- Primera integración con tarjetas y detección de dependencia.
