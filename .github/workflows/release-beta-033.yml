@@ -1,0 +1,23 @@
+name: Publish 0.3.0-beta.3
+on:
+  push:
+    branches:
+      - feature/garage-migration
+    paths:
+      - .github/workflows/release-beta-033.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v0.3.0-beta.3 \
+            --target 26e71343de23bbe034cf133bd546f58a5053a5d1 \
+            --prerelease \
+            --title "Toyota Vehicle Manager 0.3.0-beta.3" \
+            --notes "La tarjeta con selector de cuenta y vehículo utiliza ahora el diseño clásico. Conserva los modos compacto y detallado. Pruebas automáticas superadas. Validación visual en Home Assistant pendiente."
