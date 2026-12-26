@@ -24,6 +24,19 @@ export function resolveEntities(config, entities = {}) {
   }
   return {...result, ...(config.entities || {})};
 }
+// Keep selections within one config entry, even when two accounts share a device.
+export function selectCatalog(accounts, config = {}, selection = {}) {
+  const anchors = [config.entity, ...Object.values(config.entities || {})].filter(Boolean);
+  const matches = v => v.id === config.vehicle_id || v.id === config.device_id ||
+    anchors.some(id => v.entities.includes(id));
+  const containing = accounts.find(a => a.vehicles.some(matches));
+  const account = accounts.find(a => a.id === selection.account) ||
+    accounts.find(a => a.id === config.account_id) || containing || accounts[0];
+  const vehicle = account?.vehicles.find(v => v.id === selection.vehicle) ||
+    account?.vehicles.find(matches) ||
+    account?.vehicles[0];
+  return {account, vehicle};
+}
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -42,15 +55,33 @@ class ToyotaVehicleCard extends HTMLElement {
     this.config = {...config};
     this.render();
   }
-  set hass(value) { this._hass = value; this.render(); }
+  set hass(value) {
+    this._hass = value;
+    if (Date.now() - (this._catalogAttempt || 0) > 60000) {
+      this._catalogAttempt = Date.now();
+      value.callWS({type:"toyota_vehicle_manager/accounts"}).then(accounts => {
+        this._accounts = accounts;
+        this.render();
+      }).catch(() => { /* Keep explicit entity configuration working. */ });
+    }
+    this.render();
+  }
   getCardSize() { return this.config?.mode === "detail" ? 6 : 3; }
   moreInfo(id) {
     this.dispatchEvent(new CustomEvent("hass-more-info", {detail: {entityId: id}, bubbles: true, composed: true}));
   }
-  render() {
+  render(force = false) {
+    if (!force && this.shadowRoot.activeElement?.tagName === "SELECT") return;
     if (!this.config || !this._hass) return;
     const h = this._hass, c = this.config;
-    const ids = resolveEntities(c, h.entities);
+    const accounts = this._accounts || [];
+    const {account, vehicle} = selectCatalog(accounts, c, this._selection);
+    const scoped = vehicle
+      ? Object.fromEntries(vehicle.entities.filter(id => h.entities?.[id]).map(id => [id, h.entities[id]]))
+      : h.entities;
+    const ids = vehicle
+      ? resolveEntities({device_id: vehicle.id, entities: this._selection ? {} : c.entities}, scoped)
+      : account ? {} : resolveEntities(c, h.entities);
     const root = this.shadowRoot;
     root.replaceChildren();
     const style = el("style");
@@ -71,13 +102,15 @@ class ToyotaVehicleCard extends HTMLElement {
       .fill{height:100%;background:var(--primary-color)}
       .rows{margin-top:12px;display:grid;gap:5px}
       .row{display:flex;justify-content:space-between;gap:12px;align-items:center}
-      .actions{margin-top:12px;display:flex;gap:8px}
+      .actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+      .selectors{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+      select{font:inherit;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px;max-width:100%}
     `;
     root.append(style);
     const card = el("ha-card");
     root.append(card);
     const header = el("header");
-    header.append(el("h2", c.name || "Toyota"));
+    header.append(el("h2", this._selection ? (vehicle?.name || "Toyota") : (c.name || vehicle?.name || "Toyota")));
     const state = id => h.states[id];
     const value = key => state(ids[key]);
     const metric = (key, label) => {
@@ -101,6 +134,29 @@ class ToyotaVehicleCard extends HTMLElement {
     const lockLabel = locked.length ? (locked.some(s => s.state === "on") ? "Revisar cierre" : "Sin avisos de cierre") : "Sin datos de cierre";
     header.append(el("span", lockLabel, "muted"));
     card.append(header);
+    if (c.show_account_selector !== false && accounts.length) {
+      const selectors = el("div", undefined, "selectors");
+      const picker = (label, items, selected, onchange) => {
+        const select = el("select");
+        select.setAttribute("aria-label", label);
+        for (const item of items) {
+          const option = el("option", item.name + (item.loaded === false ? " (sin cargar)" : ""));
+          option.value = item.id;
+          select.append(option);
+        }
+        select.value = selected || "";
+        select.onchange = () => { onchange(select.value); this.render(true); };
+        select.onblur = () => { if (this.isConnected) this.render(true); };
+        selectors.append(select);
+      };
+      if (accounts.length > 1) picker("Cuenta Toyota", accounts.map(a => ({
+        ...a, name: c.account_names?.[a.id] || a.name
+      })), account?.id, id => { this._selection = {account:id}; });
+      if (account?.vehicles.length > 1) picker("Vehículo Toyota", account.vehicles, vehicle?.id,
+        id => { this._selection = {account:account.id, vehicle:id}; });
+      if (selectors.childElementCount) card.append(selectors);
+      if (account?.loaded === false) card.append(el("p", "La cuenta Toyota no está cargada.", "muted"));
+    }
     if (!Object.keys(ids).length) {
       card.append(el("p", "Selecciona una entidad Toyota del vehículo en el editor de la tarjeta."));
       return;
@@ -170,7 +226,13 @@ class ToyotaVehicleCardEditor extends HTMLElement {
   set hass(h) {
     const first = !this._hass;
     this._hass = h;
-    if (first) this.render();
+    if (first) {
+      this.render();
+      h.callWS({type:"toyota_vehicle_manager/accounts"}).then(accounts => {
+        this._accounts = accounts;
+        this.render();
+      }).catch(() => {});
+    }
   }
   render() {
     if (!this.config) return;
@@ -179,6 +241,43 @@ class ToyotaVehicleCardEditor extends HTMLElement {
       this.config = {...this.config, [key]:val};
       this.dispatchEvent(new CustomEvent("config-changed", {detail:{config:this.config},bubbles:true,composed:true}));
     };
+    const accounts = this._accounts || [];
+    if (accounts.length) {
+      const current = selectCatalog(accounts, this.config);
+      const addSelect = (label, items, selected, onChange) => {
+        const wrapper = el("label", label + " ");
+        const select = el("select");
+        for (const item of items) {
+          const option = el("option", item.name);
+          option.value = item.id; select.append(option);
+        }
+        select.value = selected || "";
+        select.onchange = () => { onChange(select.value); this.render(); };
+        wrapper.append(select); this.append(wrapper);
+      };
+      addSelect("Cuenta predeterminada", accounts.map(a => ({
+        ...a, name:this.config.account_names?.[a.id] || a.name
+      })), current.account?.id, id => {
+        this.config = {...this.config, entity:undefined, device_id:undefined, entities:undefined};
+        change("account_id", id);
+        change("vehicle_id", undefined);
+      });
+      if (current.account?.vehicles.length) addSelect("Vehículo predeterminado",
+        current.account.vehicles, current.vehicle?.id, id => change("vehicle_id", id));
+      for (const a of accounts) {
+        const label = el("label", "Nombre para " + a.name + " ");
+        const input = el("input");
+        input.value = this.config.account_names?.[a.id] || "";
+        input.placeholder = a.name;
+        input.onchange = () => change("account_names", {...this.config.account_names, [a.id]:input.value.trim()});
+        label.append(input); this.append(label);
+      }
+    }
+    const show = el("label", " Mostrar selector de cuentas ");
+    const showInput = el("input"); showInput.type = "checkbox";
+    showInput.checked = this.config.show_account_selector !== false;
+    showInput.onchange = () => change("show_account_selector",showInput.checked);
+    show.prepend(showInput); this.append(show);
     for (const [key,label] of [["name","Nombre"],["entity","Entidad Toyota del vehículo"],["device_id","ID del dispositivo (opcional)"]]) {
       const wrapper = el("label", label);
       const input = el("input");

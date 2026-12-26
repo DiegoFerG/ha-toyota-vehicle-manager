@@ -3,13 +3,15 @@
 from datetime import timedelta
 from pathlib import Path
 
-from homeassistant.components import frontend, persistent_notification
+from homeassistant.components import frontend, persistent_notification, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers.event import async_track_time_interval
 
+from .accounts import websocket_accounts
+
 DOMAIN = "toyota_vehicle_manager"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 URL = f"/{DOMAIN}/toyota-vehicle-card.js"
 NOTICE = f"{DOMAIN}_dependency"
 
@@ -28,6 +30,7 @@ async def async_setup(hass, config):
     await hass.http.async_register_static_paths([
         StaticPathConfig(URL, str(Path(__file__).parent / "toyota-vehicle-card.js"), False)
     ])
+    websocket_api.async_register_command(hass, websocket_accounts)
     frontend.add_extra_js_url(hass, f"{URL}?v={VERSION}")
     return True
 

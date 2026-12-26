@@ -29,3 +29,18 @@ test("registers card and editor once", () => {
   assert.ok(registry.has("toyota-vehicle-card-editor"));
   assert.equal(window.customCards.length,1);
 });
+const {selectCatalog} = await import("../custom_components/toyota_vehicle_manager/toyota-vehicle-card.js");
+const accounts = [
+  {id:"a",vehicles:[{id:"shared",entities:["sensor.a"]}]},
+  {id:"b",vehicles:[{id:"shared",entities:["sensor.b"]},{id:"c",entities:["sensor.c"]}]}
+];
+test("selects account by entity even with shared device", () => {
+  assert.equal(selectCatalog(accounts,{entity:"sensor.b"}).account.id,"b");
+});
+test("vehicle selection stays within selected account", () => {
+  assert.equal(selectCatalog(accounts,{account_id:"a"},{account:"b",vehicle:"c"}).vehicle.id,"c");
+  assert.equal(selectCatalog(accounts,{},{account:"a",vehicle:"c"}).vehicle.id,"shared");
+});
+test("empty account does not borrow another vehicle", () => {
+  assert.equal(selectCatalog([...accounts,{id:"empty",vehicles:[]}],{},{account:"empty"}).vehicle,undefined);
+});

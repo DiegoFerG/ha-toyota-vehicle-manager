@@ -2,7 +2,7 @@
 
 Tarjetas de Home Assistant para consultar vehículos Toyota mediante las entidades de
 [ Toyota EU community integration ](https://github.com/pytoyoda/ha_toyota).
-Proyecto independiente y no oficial. Versión inicial 0.1.0.
+Proyecto independiente y no oficial. Versión 0.2.0.
 
 ## Qué incluye
 
@@ -35,6 +35,22 @@ El aviso comprueba entradas cargadas, no confirma que Toyota esté enviando dato
 
 Si utilizas HACS, el procedimiento equivalente es Repositorios personalizados →
 Integración. No añadas un segundo recurso manual si la integración ya lo registra.
+
+## Varias cuentas
+
+Configura cada cuenta por separado en Toyota Connected Services. El gestor
+descubre las entradas y los vehículos asociados mediante el registro de
+Home Assistant. La tarjeta muestra un selector de cuenta si hay varias y
+un selector de vehículo si la cuenta contiene más de uno.
+
+En el editor puedes elegir la cuenta y el vehículo predeterminados y asignar
+nombres a las cuentas. La selección dentro de la tarjeta es temporal. Para
+conservar el valor inicial, guarda la configuración de la tarjeta. El selector
+puede ocultarse con `show_account_selector: false`.
+
+El gestor utiliza identificadores de entrada y respeta los permisos de lectura
+de entidades de Home Assistant. No lee ni devuelve las credenciales de Toyota.
+Una cuenta sin vehículos accesibles puede aparecer vacía para administradores.
 
 ## Ejemplos YAML
 
