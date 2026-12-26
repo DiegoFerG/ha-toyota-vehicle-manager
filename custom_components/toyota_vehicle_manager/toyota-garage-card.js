@@ -30,11 +30,15 @@ export function selectCatalog(accounts, config = {}, selection = {}) {
   const matches = v => v.id === config.vehicle_id || v.id === config.device_id ||
     anchors.some(id => v.entities.includes(id));
   const containing = accounts.find(a => a.vehicles.some(matches));
-  const account = accounts.find(a => a.id === selection.account) ||
-    accounts.find(a => a.id === config.account_id) || containing || accounts[0];
-  const vehicle = account?.vehicles.find(v => v.id === selection.vehicle) ||
-    account?.vehicles.find(matches) ||
-    account?.vehicles[0];
+  const requestedAccount = selection.account || config.account_id;
+  const hasAnchor = !!(config.vehicle_id || config.device_id || anchors.length);
+  const account = requestedAccount
+    ? accounts.find(a => a.id === requestedAccount)
+    : containing || (hasAnchor ? undefined : accounts[0]);
+  const vehicle = selection.vehicle
+    ? account?.vehicles.find(v => v.id === selection.vehicle)
+    : (selection.account ? account?.vehicles[0]
+      : hasAnchor ? account?.vehicles.find(matches) : account?.vehicles[0]);
   return {account, vehicle};
 }
 function el(tag, text, cls) {
@@ -43,17 +47,40 @@ function el(tag, text, cls) {
   if (cls) node.className = cls;
   return node;
 }
+// The account selector and the classic card share the same vehicle presentation.
+export function classicConfig(config, account, vehicle, selected = false) {
+  const mapped = {...(vehicle?.keys || {})};
+  if (!selected) {
+    for (const [key, id] of Object.entries(config.entities || {})) {
+      if (typeof id === "string" && id.includes(".")) {
+        const domain = id.split(".")[0];
+        mapped[`${domain}.${key}`] = id;
+      }
+    }
+  }
+  return {
+    ...config,
+    name: (!selected && config.name) || vehicle?.name || config.name || "Toyota",
+    device_id: vehicle?.id || config.device_id || "",
+    account_id: account?.id || config.account_id,
+    mode: config.mode === "detail" || config.mode === "detailed" ? "detailed" : "compact",
+    entity_map: {...mapped, ...(selected ? {} : (config.entity_map || {}))},
+  };
+}
 class ToyotaVehicleCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({mode: "open"});
   }
   static getConfigElement() { return document.createElement("toyota-garage-card-editor"); }
-  static getStubConfig() { return {type: "custom:toyota-garage-card", mode: "compact"}; }
+  static getStubConfig() { return {type: "custom:toyota-garage-card", mode: "detail"}; }
   setConfig(config) {
-    if (config.mode && !["compact", "detail"].includes(config.mode)) throw new Error("mode debe ser compact o detail");
+    if (config.mode && !["compact", "detail", "detailed"].includes(config.mode)) {
+      throw new Error("mode debe ser compact o detail");
+    }
     this.config = {...config};
-    this.render();
+    this._selection = undefined;
+    this.render(true);
   }
   set hass(value) {
     this._hass = value;
@@ -61,81 +88,44 @@ class ToyotaVehicleCard extends HTMLElement {
       this._catalogAttempt = Date.now();
       value.callWS({type:"toyota_vehicle_manager/accounts"}).then(accounts => {
         this._accounts = accounts;
-        this.render();
-      }).catch(() => { /* Keep explicit entity configuration working. */ });
+        this.render(true);
+      }).catch(() => { /* Keep explicit configuration usable. */ });
     }
     this.render();
   }
-  getCardSize() { return this.config?.mode === "detail" ? 6 : 3; }
-  moreInfo(id) {
-    this.dispatchEvent(new CustomEvent("hass-more-info", {detail: {entityId: id}, bubbles: true, composed: true}));
-  }
+  getCardSize() { return ["detail", "detailed"].includes(this.config?.mode) ? 9 : 3; }
   render(force = false) {
-    if (!force && this.shadowRoot.activeElement?.tagName === "SELECT") return;
     if (!this.config || !this._hass) return;
-    const h = this._hass, c = this.config;
-    const accounts = this._accounts || [];
-    const {account, vehicle} = selectCatalog(accounts, c, this._selection);
-    const scoped = vehicle
-      ? Object.fromEntries(vehicle.entities.filter(id => h.entities?.[id]).map(id => [id, h.entities[id]]))
-      : h.entities;
-    const ids = vehicle
-      ? resolveEntities({device_id: vehicle.id, entities: this._selection ? {} : c.entities}, scoped)
-      : account ? {} : resolveEntities(c, h.entities);
-    const root = this.shadowRoot;
-    root.replaceChildren();
-    const style = el("style");
-    style.textContent = `
-      :host{display:block;color:var(--primary-text-color)}
-      ha-card{padding:18px;overflow:hidden}
-      header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-      h2{font-size:20px;font-weight:600;margin:0}
-      .muted{color:var(--secondary-text-color);font-size:12px}
-      .car{display:block;width:100%;height:90px;color:var(--primary-color);margin:8px 0}
-      .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-      button{font:inherit;color:inherit;cursor:pointer;background:var(--secondary-background-color);border:0;border-radius:12px;padding:10px;text-align:left}
-      button:focus-visible{outline:2px solid var(--primary-color)}
-      button:disabled{opacity:.5;cursor:default}
-      .value{font-size:20px;font-weight:600;display:block}
-      .label{font-size:12px;color:var(--secondary-text-color)}
-      .bar{height:5px;border-radius:8px;background:var(--divider-color);overflow:hidden;margin-top:8px}
-      .fill{height:100%;background:var(--primary-color)}
-      .rows{margin-top:12px;display:grid;gap:5px}
-      .row{display:flex;justify-content:space-between;gap:12px;align-items:center}
-      .actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
-      .selectors{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
-      select{font:inherit;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px;max-width:100%}
-    `;
-    root.append(style);
-    const card = el("ha-card");
-    root.append(card);
-    const header = el("header");
-    header.append(el("h2", this._selection ? (vehicle?.name || "Toyota") : (c.name || vehicle?.name || "Toyota")));
-    const state = id => h.states[id];
-    const value = key => state(ids[key]);
-    const metric = (key, label) => {
-      const s = value(key);
-      if (!ids[key]) return;
-      const b = el("button");
-      b.append(el("span", label, "label"));
-      b.append(el("span", known(s) ? s.state + (s.attributes.unit_of_measurement ? " " + s.attributes.unit_of_measurement : "") : "—", "value"));
-      const n = Number(s?.state);
-      if (known(s) && s.attributes.unit_of_measurement === "%" && Number.isFinite(n)) {
-        const bar = el("div", undefined, "bar"), fill = el("div", undefined, "fill");
-        fill.style.width = Math.max(0, Math.min(100, n)) + "%";
-        bar.append(fill); b.append(bar);
+    if (!customElements.get("toyota-garage-classic-card")) {
+      if (!this._waiting) {
+        this._waiting = true;
+        customElements.whenDefined("toyota-garage-classic-card").then(() => this.render(true));
       }
-      b.onclick = () => this.moreInfo(ids[key]);
-      metrics.append(b);
-    };
-    const locked = ["driverseat_lock","passengerseat_lock","leftrearseat_lock","rightrearseat_lock","trunk_lock"].map(value).filter(known);
-    const doors = ["driverseat_door","passengerseat_door","leftrearseat_door","rightrearseat_door","trunk_door","hood"].map(value).filter(known);
-    const doorOpen = doors.some(s => s.state === "on");
-    const lockLabel = locked.length ? (locked.some(s => s.state === "on") ? "Revisar cierre" : "Sin avisos de cierre") : "Sin datos de cierre";
-    header.append(el("span", lockLabel, "muted"));
-    card.append(header);
-    if (c.show_account_selector !== false && accounts.length) {
-      const selectors = el("div", undefined, "selectors");
+      return;
+    }
+    if (!this._classic) {
+      const style = el("style");
+      style.textContent = `
+        :host{display:block}
+        .selectors{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 10px}
+        .selectors:empty{display:none}
+        select{font:inherit;color:var(--primary-text-color);background:var(--card-background-color);
+          border:1px solid var(--divider-color);border-radius:8px;padding:7px;max-width:100%}
+      `;
+      this._classic = document.createElement("toyota-garage-classic-card");
+      this._selectors = el("div", undefined, "selectors");
+      this._selectors.slot = "selectors";
+      this._classic.append(this._selectors);
+      this.shadowRoot.append(style, this._classic);
+      force = true;
+    }
+    const accounts = this._accounts || [];
+    const {account, vehicle} = selectCatalog(accounts, this.config, this._selection);
+    const signature = JSON.stringify([this.config, account?.id, vehicle?.id, vehicle?.keys, !!this._selection]);
+    if (force || signature !== this._signature) {
+      this._signature = signature;
+      this._classic.setConfig(classicConfig(this.config, account, vehicle, !!this._selection));
+      this._selectors.replaceChildren();
       const picker = (label, items, selected, onchange) => {
         const select = el("select");
         select.setAttribute("aria-label", label);
@@ -146,79 +136,17 @@ class ToyotaVehicleCard extends HTMLElement {
         }
         select.value = selected || "";
         select.onchange = () => { onchange(select.value); this.render(true); };
-        select.onblur = () => { if (this.isConnected) this.render(true); };
-        selectors.append(select);
+        this._selectors.append(select);
       };
-      if (accounts.length > 1) picker("Cuenta Toyota", accounts.map(a => ({
-        ...a, name: c.account_names?.[a.id] || a.name
-      })), account?.id, id => { this._selection = {account:id}; });
-      if (account?.vehicles.length > 1) picker("Vehículo Toyota", account.vehicles, vehicle?.id,
-        id => { this._selection = {account:account.id, vehicle:id}; });
-      if (selectors.childElementCount) card.append(selectors);
-      if (account?.loaded === false) card.append(el("p", "La cuenta Toyota no está cargada.", "muted"));
-    }
-    if (!Object.keys(ids).length) {
-      card.append(el("p", "Selecciona una entidad Toyota del vehículo en el editor de la tarjeta."));
-      return;
-    }
-    const car = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    car.setAttribute("viewBox", "0 0 300 80");
-    car.setAttribute("class", "car");
-    car.setAttribute("aria-hidden", "true");
-    const path = document.createElementNS(car.namespaceURI, "path");
-    path.setAttribute("d", "M16 53 L23 42 57 37 96 17 Q106 12 135 12 L181 14 219 35 261 41 Q280 45 284 55 L280 62 260 63 Q256 44 240 44 Q222 44 218 63 L84 63 Q80 44 63 44 Q45 44 41 63 L20 61 Z M72 37 L103 21 135 20 135 36 Z M144 20 L178 22 205 36 144 36 Z");
-    path.setAttribute("fill", "none"); path.setAttribute("stroke", "currentColor");
-    path.setAttribute("stroke-width", "2.5"); path.setAttribute("stroke-linejoin", "round"); car.append(path);
-    for (const x of [63,240]) {
-      const wheel = document.createElementNS(car.namespaceURI, "circle");
-      for (const [k,v] of Object.entries({cx:x,cy:62,r:12,fill:"none",stroke:"currentColor","stroke-width":3})) wheel.setAttribute(k,v);
-      car.append(wheel);
-    }
-    card.append(car);
-    const metrics = el("div", undefined, "metrics");
-    metric(ids.phev_usable_battery_level ? "phev_usable_battery_level" : "battery_level", "Batería");
-    metric("total_range", "Autonomía total");
-    metric("fuel_level", "Combustible");
-    metric("odometer", "Kilometraje");
-    if (c.mode === "detail") {
-      metric("battery_range", "Autonomía eléctrica");
-      metric("fuel_range", "Autonomía combustible");
-      metric("remaining_charge_time", "Tiempo de carga");
-      metric("cabin_temperature", "Temperatura interior");
-    }
-    card.append(metrics);
-    if (c.mode === "detail") {
-      const rows = el("div", undefined, "rows");
-      if (doors.length) rows.append(el("div", doorOpen ? "Hay alguna apertura indicada" : "Sin aperturas indicadas", "muted"));
-      for (const [key,label] of [["charging_status","Carga"],["last_successful_fetch","Última consulta"],["last_refresh_error_code","Código de error"]]) {
-        if (!ids[key]) continue;
-        const row = el("div", undefined, "row");
-        row.append(el("span", label, "label"), el("span", known(value(key)) ? value(key).state : "—"));
-        rows.append(row);
+      if (this.config.show_account_selector !== false && accounts.length) {
+        if (accounts.length > 1) picker("Cuenta Toyota", accounts.map(a => ({
+          ...a, name: this.config.account_names?.[a.id] || a.name
+        })), account?.id, id => { this._selection = {account:id}; });
+        if (account?.vehicles.length > 1) picker("Vehículo Toyota", account.vehicles, vehicle?.id,
+          id => { this._selection = {account:account.id, vehicle:id}; });
       }
-      card.append(rows);
-      const controls = el("div", undefined, "actions");
-      for (const [key,label] of [["door_lock","Cierre"],["climate","Climatización"],["location","Ubicación"]]) {
-        if (!ids[key] || !known(value(key))) continue;
-        if (key === "location" && !h.user?.is_admin) continue;
-        const b = el("button", label);
-        b.onclick = () => this.moreInfo(ids[key]);
-        controls.append(b);
-      }
-      if (controls.childElementCount) card.append(controls);
     }
-    if (c.allow_refresh === true && ids.refresh_vehicle_status) {
-      const actions = el("div", undefined, "actions");
-      const b = el("button", "Solicitar estado al vehículo");
-      b.disabled = !known(value("refresh_vehicle_status"));
-      b.onclick = async () => {
-        if (window.confirm("Esta acción puede despertar el vehículo y consumir batería de 12 V. ¿Continuar?")) {
-          try { await h.callService("button", "press", {entity_id: ids.refresh_vehicle_status}); }
-          catch (err) { this.dispatchEvent(new CustomEvent("hass-notification", {detail:{message:String(err)},bubbles:true,composed:true})); }
-        }
-      };
-      actions.append(b); card.append(actions);
-    }
+    this._classic.hass = this._hass;
   }
 }
 class ToyotaVehicleCardEditor extends HTMLElement {

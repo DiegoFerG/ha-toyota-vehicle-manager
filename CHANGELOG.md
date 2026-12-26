@@ -1,6 +1,11 @@
 # Historial de cambios
 
-## 0.3.0-beta.2
+## 0.3.0-beta.3
+
+- La tarjeta con selector reutiliza la presentación de la tarjeta clásica.
+- Se conserva la selección de cuenta y vehículo.
+
+## 0.3.0-beta.3
 
 - Dominio y nombres de tarjetas independientes del gestor local.
 - Recuperación de la tarjeta clásica y traslado del gestor de operaciones,

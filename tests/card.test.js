@@ -39,7 +39,7 @@ test("selects account by entity even with shared device", () => {
 });
 test("vehicle selection stays within selected account", () => {
   assert.equal(selectCatalog(accounts,{account_id:"a"},{account:"b",vehicle:"c"}).vehicle.id,"c");
-  assert.equal(selectCatalog(accounts,{},{account:"a",vehicle:"c"}).vehicle.id,"shared");
+  assert.equal(selectCatalog(accounts,{},{account:"a",vehicle:"c"}).vehicle,undefined);
 });
 test("empty account does not borrow another vehicle", () => {
   assert.equal(selectCatalog([...accounts,{id:"empty",vehicles:[]}],{},{account:"empty"}).vehicle,undefined);
@@ -48,4 +48,23 @@ test("classic card uses a distinct custom element", async () => {
   await import("../custom_components/toyota_vehicle_manager/toyota-garage-classic-card.js");
   assert.ok(registry.has("toyota-garage-classic-card"));
   assert.equal(registry.has("toyota-vehicle-card"), false);
+});
+
+const {classicConfig} = await import("../custom_components/toyota_vehicle_manager/toyota-garage-card.js");
+test("selector uses the classic presentation and selected account", () => {
+  const account = {id:"account-b"};
+  const vehicle = {id:"car-b", name:"Toyota C-HR+", keys:{"sensor.battery_level":"sensor.chr_battery"}};
+  const config = classicConfig({mode:"detail",energy_type:"electric",name:"RAV4"}, account, vehicle, true);
+  assert.equal(config.mode, "detailed");
+  assert.equal(config.name, "Toyota C-HR+");
+  assert.equal(config.account_id, "account-b");
+  assert.equal(config.device_id, "car-b");
+  assert.equal(config.entity_map["sensor.battery_level"], "sensor.chr_battery");
+  assert.equal(config.energy_type, "electric");
+});
+test("missing configured account does not select another vehicle", () => {
+  assert.equal(selectCatalog(accounts, {account_id:"missing"}).vehicle, undefined);
+});
+test("missing device does not select another vehicle", () => {
+  assert.equal(selectCatalog(accounts, {device_id:"missing"}).vehicle, undefined);
 });

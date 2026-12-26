@@ -1,7 +1,7 @@
 {
   "domain": "toyota_vehicle_manager",
   "name": "Toyota Vehicle Manager",
-  "version": "0.3.0-beta.2",
+  "version": "0.3.0-beta.3",
   "config_flow": true,
   "dependencies": ["frontend", "http"],
   "integration_type": "service",

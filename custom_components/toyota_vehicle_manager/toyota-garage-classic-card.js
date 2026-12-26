@@ -2052,6 +2052,8 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                 </button>
             </div>
 
+            <slot name="selectors"></slot>
+
             <div class="detailed-layout">
         <div class="vehicle-overview">
             <div class="overview">
