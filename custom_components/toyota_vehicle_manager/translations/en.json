@@ -1,0 +1,12 @@
+{
+  "title": "Toyota Vehicle Manager",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Toyota Vehicle Manager",
+        "description": "Toyota Connected Services status: {status} (ready = loaded, missing = not configured, not_loaded = not loaded). Install Toyota EU community integration from Marketplace and configure your vehicles. Submit to enable the cards."
+      }
+    },
+    "abort": {"single_instance_allowed": "Toyota Vehicle Manager is already configured."}
+  }
+}
