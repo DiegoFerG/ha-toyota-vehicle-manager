@@ -1,6 +1,6 @@
 # Toyota Vehicle Manager
 
-Versión de pruebas 0.3.0-beta.3. Gestor y tarjetas para Home Assistant.
+Versión de pruebas 0.3.0-beta.4. Gestor y tarjetas para Home Assistant.
 Utiliza Toyota EU community integration (dominio `toyota`) como origen de datos
 y acceso a Toyota. Repositorio independiente y no oficial.
 
@@ -94,3 +94,9 @@ Las pruebas no sustituyen una instalación real de Home Assistant ni verifican
 órdenes en vehículos. Esta versión necesita validación en Home Assistant antes
 de retirar el gestor local. No se ha certificado compatibilidad con todas las
 versiones de la integración Toyota.
+
+## Selección de cuenta y vehículo
+
+En el editor de cualquiera de las dos tarjetas selecciona la cuenta Toyota
+y el vehículo. La selección queda guardada en la configuración de la tarjeta.
+El panel no muestra selectores de cuenta ni de vehículo.

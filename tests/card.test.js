@@ -68,3 +68,13 @@ test("missing configured account does not select another vehicle", () => {
 test("missing device does not select another vehicle", () => {
   assert.equal(selectCatalog(accounts, {device_id:"missing"}).vehicle, undefined);
 });
+
+test("account controls are confined to the card editor", async () => {
+  const {readFileSync} = await import("node:fs");
+  const source = readFileSync(new URL("../custom_components/toyota_vehicle_manager/toyota-garage-card.js", import.meta.url), "utf8");
+  const card = source.slice(source.indexOf("class ToyotaVehicleCard extends"), source.indexOf("class ToyotaVehicleCardEditor"));
+  const editor = source.slice(source.indexOf("class ToyotaVehicleCardEditor"));
+  assert.ok(!card.includes('el("select")'));
+  assert.ok(editor.includes("Cuenta Toyota"));
+  assert.ok(editor.includes("Vehículo Toyota"));
+});

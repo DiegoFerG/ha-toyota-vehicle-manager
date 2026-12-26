@@ -105,46 +105,17 @@ class ToyotaVehicleCard extends HTMLElement {
     }
     if (!this._classic) {
       const style = el("style");
-      style.textContent = `
-        :host{display:block}
-        .selectors{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 10px}
-        .selectors:empty{display:none}
-        select{font:inherit;color:var(--primary-text-color);background:var(--card-background-color);
-          border:1px solid var(--divider-color);border-radius:8px;padding:7px;max-width:100%}
-      `;
+      style.textContent = ":host{display:block}";
       this._classic = document.createElement("toyota-garage-classic-card");
-      this._selectors = el("div", undefined, "selectors");
-      this._selectors.slot = "selectors";
-      this._classic.append(this._selectors);
       this.shadowRoot.append(style, this._classic);
       force = true;
     }
     const accounts = this._accounts || [];
-    const {account, vehicle} = selectCatalog(accounts, this.config, this._selection);
-    const signature = JSON.stringify([this.config, account?.id, vehicle?.id, vehicle?.keys, !!this._selection]);
+    const {account, vehicle} = selectCatalog(accounts, this.config);
+    const signature = JSON.stringify([this.config, account?.id, vehicle?.id, vehicle?.keys]);
     if (force || signature !== this._signature) {
       this._signature = signature;
-      this._classic.setConfig(classicConfig(this.config, account, vehicle, !!this._selection));
-      this._selectors.replaceChildren();
-      const picker = (label, items, selected, onchange) => {
-        const select = el("select");
-        select.setAttribute("aria-label", label);
-        for (const item of items) {
-          const option = el("option", item.name + (item.loaded === false ? " (sin cargar)" : ""));
-          option.value = item.id;
-          select.append(option);
-        }
-        select.value = selected || "";
-        select.onchange = () => { onchange(select.value); this.render(true); };
-        this._selectors.append(select);
-      };
-      if (this.config.show_account_selector !== false && accounts.length) {
-        if (accounts.length > 1) picker("Cuenta Toyota", accounts.map(a => ({
-          ...a, name: this.config.account_names?.[a.id] || a.name
-        })), account?.id, id => { this._selection = {account:id}; });
-        if (account?.vehicles.length > 1) picker("Vehículo Toyota", account.vehicles, vehicle?.id,
-          id => { this._selection = {account:account.id, vehicle:id}; });
-      }
+      this._classic.setConfig(classicConfig(this.config, account, vehicle));
     }
     this._classic.hass = this._hass;
   }
@@ -179,19 +150,29 @@ class ToyotaVehicleCardEditor extends HTMLElement {
           const option = el("option", item.name);
           option.value = item.id; select.append(option);
         }
+        const placeholder = el("option", "Seleccionar…");
+        placeholder.value = ""; select.prepend(placeholder);
         select.value = selected || "";
         select.onchange = () => { onChange(select.value); this.render(); };
         wrapper.append(select); this.append(wrapper);
       };
-      addSelect("Cuenta predeterminada", accounts.map(a => ({
+      addSelect("Cuenta Toyota", accounts.map(a => ({
         ...a, name:this.config.account_names?.[a.id] || a.name
-      })), current.account?.id, id => {
-        this.config = {...this.config, entity:undefined, device_id:undefined, entities:undefined};
-        change("account_id", id);
-        change("vehicle_id", undefined);
+      })), this.config.account_id || (this.config.entity || this.config.device_id || this.config.vehicle_id ? current.account?.id : ""), id => {
+        this.config = {...this.config, entity:undefined, device_id:undefined, entities:undefined,
+          account_id:id, vehicle_id:undefined};
+        this.dispatchEvent(new CustomEvent("config-changed", {
+          detail:{config:this.config}, bubbles:true, composed:true
+        }));
       });
-      if (current.account?.vehicles.length) addSelect("Vehículo predeterminado",
-        current.account.vehicles, current.vehicle?.id, id => change("vehicle_id", id));
+      if (current.account?.vehicles.length) addSelect("Vehículo Toyota",
+        current.account.vehicles, current.vehicle?.id, id => {
+          this.config = {...this.config, entity:undefined, device_id:id || undefined, entities:undefined,
+            vehicle_id:id || undefined};
+          this.dispatchEvent(new CustomEvent("config-changed", {
+            detail:{config:this.config}, bubbles:true, composed:true
+          }));
+        });
       for (const a of accounts) {
         const label = el("label", "Nombre para " + a.name + " ");
         const input = el("input");
@@ -201,11 +182,6 @@ class ToyotaVehicleCardEditor extends HTMLElement {
         label.append(input); this.append(label);
       }
     }
-    const show = el("label", " Mostrar selector de cuentas ");
-    const showInput = el("input"); showInput.type = "checkbox";
-    showInput.checked = this.config.show_account_selector !== false;
-    showInput.onchange = () => change("show_account_selector",showInput.checked);
-    show.prepend(showInput); this.append(show);
     for (const [key,label] of [["name","Nombre"],["entity","Entidad Toyota del vehículo"],["device_id","ID del dispositivo (opcional)"]]) {
       const wrapper = el("label", label);
       const input = el("input");
@@ -226,11 +202,19 @@ class ToyotaVehicleCardEditor extends HTMLElement {
       }
       wrapper.append(input); this.append(wrapper);
     }
+    const energyLabel = el("label", "Tipo de energía ");
+    const energy = el("select");
+    for (const [value, label] of [["fuel","Combustible"],["electric","Eléctrico"]]) {
+      const option = el("option", label); option.value = value; energy.append(option);
+    }
+    energy.value = this.config.energy_type || "fuel";
+    energy.onchange = () => change("energy_type", energy.value);
+    energyLabel.append(energy); this.append(energyLabel);
     const select = el("select");
-    for (const [v,label] of [["compact","Compacta"],["detail","Detallada"]]) {
+    for (const [v,label] of [["compact","Compacta"],["detailed","Detallada"]]) {
       const option = el("option", label); option.value = v; select.append(option);
     }
-    select.value = this.config.mode || "compact";
+    select.value = this.config.mode === "detail" ? "detailed" : this.config.mode || "compact";
     select.onchange = () => change("mode",select.value);
     this.append(select);
     const toggle = el("label", " Permitir botón de actualización ");

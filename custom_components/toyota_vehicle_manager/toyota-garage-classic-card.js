@@ -119,6 +119,10 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         return this._config?.mode === "detailed" ? 9 : 3;
     }
 
+    static getConfigElement() {
+        return document.createElement("toyota-garage-card-editor");
+    }
+
     static getStubConfig() {
         return {
             vehicle: "",
@@ -2051,8 +2055,6 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                                icon="mdi:refresh"></ha-icon>`}
                 </button>
             </div>
-
-            <slot name="selectors"></slot>
 
             <div class="detailed-layout">
         <div class="vehicle-overview">

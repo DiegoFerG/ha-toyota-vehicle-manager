@@ -1,7 +1,7 @@
 DOMAIN = "toyota_vehicle_manager"
 TOYOTA_DOMAIN = "toyota"
 
-VERSION = "0.3.0-beta.3"
+VERSION = "0.3.0-beta.4"
 
 CONF_SOURCES = "sources"
 

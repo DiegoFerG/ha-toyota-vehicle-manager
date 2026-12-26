@@ -1,11 +1,16 @@
 # Historial de cambios
 
-## 0.3.0-beta.3
+## 0.3.0-beta.4
+
+- La cuenta y el vehículo se configuran en el editor de ambas tarjetas.
+- Las tarjetas no muestran selectores de cuenta ni de vehículo en el panel.
+
+## 0.3.0-beta.4
 
 - La tarjeta con selector reutiliza la presentación de la tarjeta clásica.
 - Se conserva la selección de cuenta y vehículo.
 
-## 0.3.0-beta.3
+## 0.3.0-beta.4
 
 - Dominio y nombres de tarjetas independientes del gestor local.
 - Recuperación de la tarjeta clásica y traslado del gestor de operaciones,
