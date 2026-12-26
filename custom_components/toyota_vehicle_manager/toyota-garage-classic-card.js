@@ -41,7 +41,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         this._hass = hass;
         if (this._config?.device_id && Date.now() - (this._keysAttempt || 0) > 60000) {
             this._keysAttempt = Date.now();
-            hass.callWS({type: "toyota_garage_manager/accounts"}).then(accounts => {
+            hass.callWS({type: "toyota_vehicle_manager/accounts"}).then(accounts => {
                 const matches = accounts.filter(a => !this._config.account_id || a.id === this._config.account_id)
                     .flatMap(a => a.vehicles.filter(v => v.id === this._config.device_id));
                 this._sourceKeys = matches.length === 1 ? matches[0].keys : {};
@@ -439,7 +439,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
 
         try {
             await this._hass.callService(
-                "toyota_garage_manager",
+                "toyota_vehicle_manager",
                 "set_temperature",
                 {
                     vin: this.managerVin(),
@@ -794,7 +794,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
 
         try {
             await this._hass.callService(
-                "toyota_garage_manager",
+                "toyota_vehicle_manager",
                 service,
                 {
                     vin: vin,

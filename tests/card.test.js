@@ -4,7 +4,7 @@ globalThis.HTMLElement = class {};
 globalThis.window = {};
 const registry = new Map();
 globalThis.customElements = {get: k => registry.get(k), define: (k,v) => registry.set(k,v)};
-const {resolveEntities} = await import("../custom_components/toyota_garage_manager/toyota-garage-card.js");
+const {resolveEntities} = await import("../custom_components/toyota_vehicle_manager/toyota-garage-card.js");
 const entities = {
   "sensor.car_battery_range_ac": {device_id:"a",platform:"toyota"},
   "sensor.car_battery_range": {device_id:"a",platform:"toyota"},
@@ -29,7 +29,7 @@ test("registers card and editor once", () => {
   assert.ok(registry.has("toyota-garage-card-editor"));
   assert.equal(window.customCards.length,1);
 });
-const {selectCatalog} = await import("../custom_components/toyota_garage_manager/toyota-garage-card.js");
+const {selectCatalog} = await import("../custom_components/toyota_vehicle_manager/toyota-garage-card.js");
 const accounts = [
   {id:"a",vehicles:[{id:"shared",entities:["sensor.a"]}]},
   {id:"b",vehicles:[{id:"shared",entities:["sensor.b"]},{id:"c",entities:["sensor.c"]}]}
@@ -45,7 +45,7 @@ test("empty account does not borrow another vehicle", () => {
   assert.equal(selectCatalog([...accounts,{id:"empty",vehicles:[]}],{},{account:"empty"}).vehicle,undefined);
 });
 test("classic card uses a distinct custom element", async () => {
-  await import("../custom_components/toyota_garage_manager/toyota-garage-classic-card.js");
+  await import("../custom_components/toyota_vehicle_manager/toyota-garage-classic-card.js");
   assert.ok(registry.has("toyota-garage-classic-card"));
   assert.equal(registry.has("toyota-vehicle-card"), false);
 });

@@ -48,8 +48,8 @@ class ToyotaVehicleCard extends HTMLElement {
     super();
     this.attachShadow({mode: "open"});
   }
-  static getConfigElement() { return document.createElement("toyota-garage-card-editor"); }
-  static getStubConfig() { return {type: "custom:toyota-garage-card", mode: "compact"}; }
+  static getConfigElement() { return document.createElement("toyota-vehicle-card-editor"); }
+  static getStubConfig() { return {type: "custom:toyota-vehicle-card", mode: "compact"}; }
   setConfig(config) {
     if (config.mode && !["compact", "detail"].includes(config.mode)) throw new Error("mode debe ser compact o detail");
     this.config = {...config};
@@ -59,7 +59,7 @@ class ToyotaVehicleCard extends HTMLElement {
     this._hass = value;
     if (Date.now() - (this._catalogAttempt || 0) > 60000) {
       this._catalogAttempt = Date.now();
-      value.callWS({type:"toyota_garage_manager/accounts"}).then(accounts => {
+      value.callWS({type:"toyota_vehicle_manager/accounts"}).then(accounts => {
         this._accounts = accounts;
         this.render();
       }).catch(() => { /* Keep explicit entity configuration working. */ });
@@ -228,7 +228,7 @@ class ToyotaVehicleCardEditor extends HTMLElement {
     this._hass = h;
     if (first) {
       this.render();
-      h.callWS({type:"toyota_garage_manager/accounts"}).then(accounts => {
+      h.callWS({type:"toyota_vehicle_manager/accounts"}).then(accounts => {
         this._accounts = accounts;
         this.render();
       }).catch(() => {});
@@ -311,9 +311,9 @@ class ToyotaVehicleCardEditor extends HTMLElement {
     toggle.prepend(checkbox); this.append(toggle);
   }
 }
-if (!customElements.get("toyota-garage-card")) customElements.define("toyota-garage-card", ToyotaVehicleCard);
-if (!customElements.get("toyota-garage-card-editor")) customElements.define("toyota-garage-card-editor", ToyotaVehicleCardEditor);
+if (!customElements.get("toyota-vehicle-card")) customElements.define("toyota-vehicle-card", ToyotaVehicleCard);
+if (!customElements.get("toyota-vehicle-card-editor")) customElements.define("toyota-vehicle-card-editor", ToyotaVehicleCardEditor);
 window.customCards = window.customCards || [];
-if (!window.customCards.some(c => c.type === "toyota-garage-card")) {
-  window.customCards.push({type:"toyota-garage-card",name:"Toyota Garage Card",description:"Resumen y detalle de un vehículo Toyota"});
+if (!window.customCards.some(c => c.type === "toyota-vehicle-card")) {
+  window.customCards.push({type:"toyota-vehicle-card",name:"Toyota Vehicle Card",description:"Resumen y detalle de un vehículo Toyota"});
 }

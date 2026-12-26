@@ -1,9 +1,9 @@
 {
-  "title": "Toyota Garage Manager",
+  "title": "Toyota Vehicle Manager",
   "config": {
     "step": {
       "user": {
-        "title": "Toyota Garage Manager",
+        "title": "Toyota Vehicle Manager",
         "description": "Configure your accounts in Toyota Connected Services first."
       }
     },

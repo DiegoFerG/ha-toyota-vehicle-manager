@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-component = root / "custom_components" / "toyota_garage_manager"
+component = root / "custom_components" / "toyota_vehicle_manager"
 manifest = json.loads((component / "manifest.json").read_text())
 assert manifest["domain"] == component.name
 assert manifest["config_flow"] is True

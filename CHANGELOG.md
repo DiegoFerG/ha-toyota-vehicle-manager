@@ -1,6 +1,6 @@
 # Historial de cambios
 
-## 0.3.0-beta.1
+## 0.3.0-beta.2
 
 - Dominio y nombres de tarjetas independientes del gestor local.
 - Recuperación de la tarjeta clásica y traslado del gestor de operaciones,

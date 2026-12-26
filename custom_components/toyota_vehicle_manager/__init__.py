@@ -1,4 +1,4 @@
-"""Toyota Garage Manager integration."""
+"""Toyota Vehicle Manager integration."""
 
 from pathlib import Path
 from datetime import timedelta
@@ -12,14 +12,14 @@ from .accounts import websocket_accounts
 async def async_setup(hass, config):
     """Register frontend resources under unique paths."""
     base = Path(__file__).parent
-    files = ("toyota-garage-card.js", "toyota-garage-classic-card.js")
+    files = ("toyota-garage-card.js", "toyota-garage-classic-card.js", "toyota-vehicle-card.js")
     await hass.http.async_register_static_paths([
-        StaticPathConfig(f"/toyota_garage_manager/{name}", str(base / name), False)
+        StaticPathConfig(f"/toyota_vehicle_manager/{name}", str(base / name), False)
         for name in files
     ])
     websocket_api.async_register_command(hass, websocket_accounts)
     for name in files:
-        frontend.add_extra_js_url(hass, f"/toyota_garage_manager/{name}?v=0.3.0-beta.1")
+        frontend.add_extra_js_url(hass, f"/toyota_vehicle_manager/{name}?v=0.3.0-beta.2")
     return True
 
 import logging
@@ -161,7 +161,7 @@ async def async_setup_entry(hass, entry):
         )
 
     _LOGGER.info(
-        "Toyota Garage Manager %s initialized",
+        "Toyota Vehicle Manager %s initialized",
         VERSION,
     )
 
@@ -176,7 +176,7 @@ async def async_setup_entry(hass, entry):
             persistent_notification.async_create(
                 hass,
                 "Instala y configura Toyota EU community integration antes de usar el gestor.",
-                "Toyota Garage Manager", notice,
+                "Toyota Vehicle Manager", notice,
             )
 
     update_notice()

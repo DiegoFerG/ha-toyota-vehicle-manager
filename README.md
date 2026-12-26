@@ -1,6 +1,6 @@
-# Toyota Garage Manager
+# Toyota Vehicle Manager
 
-Versión de pruebas 0.3.0-beta.1. Gestor y tarjetas para Home Assistant.
+Versión de pruebas 0.3.0-beta.2. Gestor y tarjetas para Home Assistant.
 Utiliza Toyota EU community integration (dominio `toyota`) como origen de datos
 y acceso a Toyota. Repositorio independiente y no oficial.
 
@@ -16,29 +16,23 @@ comunicación con Toyota. Para desarrollar se usan pruebas automatizadas con
 datos simulados. La validación en una instancia real de Home Assistant queda
 pendiente hasta que se decida probar una versión del repositorio.
 
-## Migración desde el gestor local
+## Actualización desde 0.2.0
 
-Esta versión utiliza el dominio `toyota_garage_manager` y los elementos web
-`toyota-garage-card` y `toyota-garage-classic-card`. Así puede coexistir con
-el antiguo `toyota_vehicle_manager` y `toyota-vehicle-card` durante las pruebas.
+Se conserva el dominio `toyota_vehicle_manager` para permitir la actualización
+desde Marketplace o HACS. La actualización reemplaza el código del gestor
+anterior. Haz una copia completa de Home Assistant antes de actualizar,
+incluidos la configuración y los registros de entidades.
 
-1. Haz una copia completa de Home Assistant, incluida la configuración y
-   `.storage`. Conserva también el código y las copias del gestor local.
-2. Mantén instalada Toyota EU community integration y configura sus cuentas.
-3. Instala esta versión de pruebas en una instancia de prueba o mediante la rama
-   de desarrollo. Requiere reiniciar Home Assistant.
-4. Añade Toyota Garage Manager en Dispositivos y servicios. En sus opciones,
-   revisa la cuenta de origen de cada vehículo y habilita la consigna remota
-   solo si corresponde.
-5. Comprueba las tarjetas, los sensores y los estados de operación. Prueba los
-   controles únicamente cuando quieras enviar una orden al vehículo.
-6. Retira el gestor local solo después de comprobar el sustituto y conservar
-   una copia recuperable. No desinstales a ciegas el antiguo repositorio 0.2.0,
-   que utilizaba el mismo dominio que el gestor local.
+Tras actualizar, reinicia Home Assistant desde su interfaz. La entrada anterior
+usa la versión de configuración 1 y datos vacíos. Revisa las opciones de cuentas
+y las entidades tras el reinicio. Se conserva la tarjeta
+`custom:toyota-vehicle-card` anterior y se añaden las tarjetas nuevas.
+Las entidades nuevas pueden tener identificadores distintos. Comprueba los
+paneles y automatizaciones. No envíes órdenes al vehículo durante la validación.
 
-La actualización desde 0.2.0 requiere una migración manual de dominio. Los
-identificadores de entidades y servicios nuevos pueden diferir de los antiguos.
-Revisa automatizaciones y paneles antes de retirar el componente anterior.
+Toyota EU debe estar instalada y configurada por separado. No se modifican sus
+credenciales ni sus entradas. La actualización todavía requiere validación real
+en Home Assistant.
 
 ## Funciones
 

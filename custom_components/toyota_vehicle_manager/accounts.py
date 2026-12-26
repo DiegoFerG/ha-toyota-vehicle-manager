@@ -9,7 +9,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): "toyota_garage_manager/accounts"}
+    {vol.Required("type"): "toyota_vehicle_manager/accounts"}
 )
 @callback
 def websocket_accounts(hass, connection, msg):

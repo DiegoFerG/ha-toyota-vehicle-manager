@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 
-path = Path(__file__).resolve().parents[1] / "custom_components/toyota_garage_manager/climate_data.py"
+path = Path(__file__).resolve().parents[1] / "custom_components/toyota_vehicle_manager/climate_data.py"
 spec = importlib.util.spec_from_file_location("climate_data", path)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
