@@ -1,0 +1,23 @@
+name: Publish 0.3.0-beta.2
+on:
+  push:
+    branches:
+      - feature/garage-migration
+    paths:
+      - .github/workflows/release-beta-032.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v0.3.0-beta.2 \
+            --target db232543c4604fb5aa21d8aa2747e5f35f359682 \
+            --prerelease \
+            --title "Toyota Vehicle Manager 0.3.0-beta.2" \
+            --notes "Recupera el dominio toyota_vehicle_manager para actualizar desde Marketplace. Conserva la tarjeta anterior y añade las tarjetas clásicas y el selector de cuentas. Requiere Toyota EU configurada. Haz una copia completa de HA antes de actualizar. La migración en una instancia real sigue pendiente de validar."
