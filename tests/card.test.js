@@ -76,5 +76,5 @@ test("account controls are confined to the card editor", async () => {
   const editor = source.slice(source.indexOf("class ToyotaVehicleCardEditor"));
   assert.ok(!card.includes('el("select")'));
   assert.ok(editor.includes("Cuenta Toyota"));
-  assert.ok(editor.includes("Vehículo Toyota"));
+  assert.ok(editor.includes("Vehículo"));
 });

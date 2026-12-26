@@ -121,7 +121,14 @@ class ToyotaVehicleCard extends HTMLElement {
   }
 }
 class ToyotaVehicleCardEditor extends HTMLElement {
-  setConfig(config) { this.config = {...config}; this.render(); }
+  constructor() {
+    super();
+    this.attachShadow({mode:"open"});
+  }
+  setConfig(config) {
+    this.config = {...config};
+    this.render();
+  }
   set hass(h) {
     const first = !this._hass;
     this._hass = h;
@@ -130,97 +137,119 @@ class ToyotaVehicleCardEditor extends HTMLElement {
       h.callWS({type:"toyota_vehicle_manager/accounts"}).then(accounts => {
         this._accounts = accounts;
         this.render();
-      }).catch(() => {});
+      }).catch(() => {
+        this._loadError = true;
+        this.render();
+      });
     }
+  }
+  update(patch, redraw = false) {
+    this.config = {...this.config, ...patch};
+    this.dispatchEvent(new CustomEvent("config-changed", {
+      detail:{config:this.config}, bubbles:true, composed:true
+    }));
+    if (redraw) this.render();
   }
   render() {
     if (!this.config) return;
-    this.replaceChildren();
-    const change = (key, val) => {
-      this.config = {...this.config, [key]:val};
-      this.dispatchEvent(new CustomEvent("config-changed", {detail:{config:this.config},bubbles:true,composed:true}));
+    const root = this.shadowRoot;
+    root.replaceChildren();
+    const style = el("style");
+    style.textContent = `
+      :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,inherit)}
+      .form{display:grid;gap:14px;padding:8px 0}
+      .field{display:grid;gap:5px;min-width:0;font-size:14px;font-weight:500}
+      input,select{box-sizing:border-box;width:100%;min-width:0;min-height:40px;
+        font:inherit;font-weight:400;color:var(--primary-text-color);
+        background:var(--secondary-background-color,var(--card-background-color));
+        border:1px solid var(--divider-color,#777);border-radius:8px;padding:8px 10px}
+      input:focus,select:focus{outline:2px solid var(--primary-color);outline-offset:1px}
+      .hint{font-size:12px;color:var(--secondary-text-color);font-weight:400}
+      .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
+      details{border-top:1px solid var(--divider-color);padding-top:10px}
+      summary{cursor:pointer;font-weight:500;padding:4px 0}
+      .advanced{display:grid;gap:12px;padding-top:12px}
+      .check{display:flex;align-items:center;gap:8px;font-size:14px}
+      .check input{width:auto;min-height:0}
+    `;
+    const form = el("div", undefined, "form");
+    root.append(style, form);
+    const field = (parent, label, control, hint) => {
+      const wrapper = el("label", undefined, "field");
+      wrapper.append(el("span", label), control);
+      if (hint) wrapper.append(el("span", hint, "hint"));
+      parent.append(wrapper);
+      return control;
+    };
+    const dropdown = (items, value, onChange, placeholder) => {
+      const select = el("select");
+      if (placeholder) {
+        const option = el("option", placeholder); option.value = ""; select.append(option);
+      }
+      for (const [id, label] of items) {
+        const option = el("option", label); option.value = id; select.append(option);
+      }
+      select.value = value || "";
+      select.onchange = () => onChange(select.value);
+      return select;
+    };
+    const input = (value, placeholder, onChange) => {
+      const control = el("input");
+      control.value = value || "";
+      control.placeholder = placeholder || "";
+      control.onchange = () => onChange(control.value.trim());
+      return control;
     };
     const accounts = this._accounts || [];
-    if (accounts.length) {
-      const current = selectCatalog(accounts, this.config);
-      const addSelect = (label, items, selected, onChange) => {
-        const wrapper = el("label", label + " ");
-        const select = el("select");
-        for (const item of items) {
-          const option = el("option", item.name);
-          option.value = item.id; select.append(option);
-        }
-        const placeholder = el("option", "Seleccionar…");
-        placeholder.value = ""; select.prepend(placeholder);
-        select.value = selected || "";
-        select.onchange = () => { onChange(select.value); this.render(); };
-        wrapper.append(select); this.append(wrapper);
-      };
-      addSelect("Cuenta Toyota", accounts.map(a => ({
-        ...a, name:this.config.account_names?.[a.id] || a.name
-      })), this.config.account_id || (this.config.entity || this.config.device_id || this.config.vehicle_id ? current.account?.id : ""), id => {
-        this.config = {...this.config, entity:undefined, device_id:undefined, entities:undefined,
-          account_id:id, vehicle_id:undefined};
-        this.dispatchEvent(new CustomEvent("config-changed", {
-          detail:{config:this.config}, bubbles:true, composed:true
-        }));
-      });
-      if (current.account?.vehicles.length) addSelect("Vehículo Toyota",
-        current.account.vehicles, current.vehicle?.id, id => {
-          this.config = {...this.config, entity:undefined, device_id:id || undefined, entities:undefined,
-            vehicle_id:id || undefined};
-          this.dispatchEvent(new CustomEvent("config-changed", {
-            detail:{config:this.config}, bubbles:true, composed:true
-          }));
-        });
-      for (const a of accounts) {
-        const label = el("label", "Nombre para " + a.name + " ");
-        const input = el("input");
-        input.value = this.config.account_names?.[a.id] || "";
-        input.placeholder = a.name;
-        input.onchange = () => change("account_names", {...this.config.account_names, [a.id]:input.value.trim()});
-        label.append(input); this.append(label);
-      }
+    const current = selectCatalog(accounts, this.config);
+    const hasAnchor = !!(this.config.entity || this.config.device_id || this.config.vehicle_id);
+    const accountId = this.config.account_id || (hasAnchor ? current.account?.id : "");
+    const account = accounts.find(a => a.id === accountId);
+    const vehicleId = this.config.vehicle_id || this.config.device_id || (hasAnchor ? current.vehicle?.id : "");
+    const accountName = a => this.config.account_names?.[a.id] || a.name;
+    field(form, "Cuenta Toyota", dropdown(accounts.map(a => [a.id, accountName(a)]), accountId, id => {
+      this.update({account_id:id || undefined, vehicle_id:undefined, device_id:undefined,
+        entity:undefined, entities:undefined, entity_map:undefined}, true);
+    }, accounts.length ? "Selecciona una cuenta" : "Sin cuentas disponibles"));
+    field(form, "Vehículo", dropdown((account?.vehicles || []).map(v => [v.id, v.name]), vehicleId, id => {
+      this.update({vehicle_id:id || undefined, device_id:id || undefined,
+        entity:undefined, entities:undefined, entity_map:undefined}, true);
+    }, "Selecciona un vehículo"));
+    if (!accounts.length) form.append(el("div", this._loadError
+      ? "No se pudo consultar la lista de cuentas Toyota."
+      : "Configura Toyota Connected Services para ver las cuentas.", "hint"));
+    field(form, "Nombre de la tarjeta", input(this.config.name, "Nombre del vehículo",
+      name => this.update({name:name || undefined})), "Opcional. Puedes usar un nombre personalizado.");
+    const row = el("div", undefined, "row");
+    form.append(row);
+    field(row, "Presentación", dropdown([["compact","Compacta"],["detailed","Detallada"]],
+      this.config.mode === "detail" ? "detailed" : this.config.mode || "compact",
+      mode => this.update({mode})));
+    field(row, "Tipo de energía", dropdown([["fuel","Combustible"],["electric","Eléctrico"]],
+      this.config.energy_type || "fuel", energy_type => this.update({energy_type})));
+    const details = el("details");
+    details.open = !!this._advancedOpen;
+    details.ontoggle = () => { this._advancedOpen = details.open; };
+    details.append(el("summary", "Opciones avanzadas"));
+    const advanced = el("div", undefined, "advanced");
+    details.append(advanced); form.append(details);
+    for (const [key,label,placeholder] of [
+      ["entity","Entidad Toyota de referencia","sensor.…"],
+      ["device_id","ID del dispositivo","ID de Home Assistant"]
+    ]) {
+      field(advanced, label, input(this.config[key], placeholder, value => {
+        this.update({[key]:value || undefined});
+      }));
     }
-    for (const [key,label] of [["name","Nombre"],["entity","Entidad Toyota del vehículo"],["device_id","ID del dispositivo (opcional)"]]) {
-      const wrapper = el("label", label);
-      const input = el("input");
-      input.value = this.config[key] || "";
-      input.style.cssText = "display:block;width:95%;padding:8px;margin:4px 0 12px";
-      input.onchange = () => change(key,input.value.trim());
-      if (key === "entity" && this._hass) {
-        const list = el("datalist");
-        list.id = "toyota-entity-options";
-        input.setAttribute("list", list.id);
-        for (const [id, entry] of Object.entries(this._hass.entities || {})) {
-          if (entry.platform !== "toyota") continue;
-          const option = el("option", this._hass.states[id]?.attributes?.friendly_name || id);
-          option.value = id;
-          list.append(option);
-        }
-        wrapper.append(list);
-      }
-      wrapper.append(input); this.append(wrapper);
+    for (const account of accounts) {
+      field(advanced, "Nombre de " + account.name, input(this.config.account_names?.[account.id],
+        account.name, name => this.update({account_names:{...this.config.account_names, [account.id]:name}})));
     }
-    const energyLabel = el("label", "Tipo de energía ");
-    const energy = el("select");
-    for (const [value, label] of [["fuel","Combustible"],["electric","Eléctrico"]]) {
-      const option = el("option", label); option.value = value; energy.append(option);
-    }
-    energy.value = this.config.energy_type || "fuel";
-    energy.onchange = () => change("energy_type", energy.value);
-    energyLabel.append(energy); this.append(energyLabel);
-    const select = el("select");
-    for (const [v,label] of [["compact","Compacta"],["detailed","Detallada"]]) {
-      const option = el("option", label); option.value = v; select.append(option);
-    }
-    select.value = this.config.mode === "detail" ? "detailed" : this.config.mode || "compact";
-    select.onchange = () => change("mode",select.value);
-    this.append(select);
-    const toggle = el("label", " Permitir botón de actualización ");
-    const checkbox = el("input"); checkbox.type = "checkbox"; checkbox.checked = !!this.config.allow_refresh;
-    checkbox.onchange = () => change("allow_refresh",checkbox.checked);
-    toggle.prepend(checkbox); this.append(toggle);
+    const check = el("input"); check.type = "checkbox"; check.checked = !!this.config.allow_refresh;
+    check.onchange = () => this.update({allow_refresh:check.checked});
+    const label = el("label", undefined, "check");
+    label.append(check, el("span", "Permitir solicitar el estado al vehículo"));
+    advanced.append(label);
   }
 }
 if (!customElements.get("toyota-garage-card")) customElements.define("toyota-garage-card", ToyotaVehicleCard);
