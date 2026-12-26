@@ -4,6 +4,18 @@ Versión de pruebas 0.3.0-beta.1. Gestor y tarjetas para Home Assistant.
 Utiliza Toyota EU community integration (dominio `toyota`) como origen de datos
 y acceso a Toyota. Repositorio independiente y no oficial.
 
+## Flujo de desarrollo
+
+GitHub es la fuente de referencia del proyecto. Los cambios se implementan y
+revisan en este repositorio mediante ramas, pruebas y CI. La instalación antigua
+de Helix se conserva sin cambios como referencia histórica de comportamiento.
+No se utiliza como entorno de desarrollo ni como dependencia del nuevo gestor.
+
+La integración Toyota EU (dominio `toyota`) sigue siendo la dependencia de
+comunicación con Toyota. Para desarrollar se usan pruebas automatizadas con
+datos simulados. La validación en una instancia real de Home Assistant queda
+pendiente hasta que se decida probar una versión del repositorio.
+
 ## Migración desde el gestor local
 
 Esta versión utiliza el dominio `toyota_garage_manager` y los elementos web
