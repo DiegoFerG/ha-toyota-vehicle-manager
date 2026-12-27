@@ -1,0 +1,23 @@
+name: Publish 0.3.0-beta.6
+on:
+  push:
+    branches:
+      - feature/garage-migration
+    paths:
+      - .github/workflows/release-beta-036.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v0.3.0-beta.6 \
+            --target d6f044ead8090a80bf71ae217c69f07f255c0ea3 \
+            --prerelease \
+            --title "Toyota Vehicle Manager 0.3.0-beta.6" \
+            --notes "Retira la tarjeta heredada y su registro automático. Declara toyota como dependencia de carga; instala Toyota EU por separado. Conserva las dos tarjetas nuevas. Sustituye las tarjetas custom:toyota-vehicle-card antes de actualizar y retira recursos antiguos añadidos manualmente. Pruebas automáticas superadas; instalación limpia en HA pendiente de validar."
