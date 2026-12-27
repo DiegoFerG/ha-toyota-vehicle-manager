@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md)
 
+## 0.3.0
+
+- Primera versión estable 0.x del gestor y las tarjetas.
+- Incluye validaciones de HACS y Home Assistant en CI.
+
 ## 0.3.0-beta.9
 
 - Registra un paquete de interfaz autónomo al cargar la entrada de integración.

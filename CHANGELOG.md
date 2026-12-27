@@ -2,6 +2,11 @@
 
 [Español](CHANGELOG.es.md)
 
+## 0.3.0
+
+- First stable 0.x release of the vehicle manager and dashboard cards.
+- Include HACS and Home Assistant validation in CI.
+
 ## 0.3.0-beta.9
 
 - Register a self-contained frontend bundle when the integration entry loads.

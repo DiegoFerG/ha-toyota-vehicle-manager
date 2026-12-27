@@ -7,10 +7,13 @@ from pathlib import Path
 from datetime import timedelta
 import json
 from homeassistant.components import frontend, websocket_api, persistent_notification
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.components.http import StaticPathConfig
 
 from .accounts import websocket_accounts
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema("toyota_vehicle_manager")
 
 # System notifications use the HA instance language. / Los avisos usan el idioma de la instancia.
 DEPENDENCY_NOTICE = {
