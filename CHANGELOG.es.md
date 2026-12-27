@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md)
 
+## 0.3.0-beta.8
+
+- Sustituye el icono por una imagen de un vehículo inspirado en el C-HR rojo persa, sin emblemas. Incluye una versión de alta resolución.
+
 ## 0.3.0-beta.7
 
 - Añade un icono de integración local y traducciones en inglés y español para tarjetas y editores.

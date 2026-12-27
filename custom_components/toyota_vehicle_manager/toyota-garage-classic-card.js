@@ -1,4 +1,4 @@
-import {languageCode, translate} from "./frontend-i18n.js?v=0.3.0-beta.7";
+import {languageCode, translate} from "./frontend-i18n.js?v=0.3.0-beta.8";
 
 class ToyotaVehicleClassicCard extends HTMLElement {
     // Use the current HA user's language. / Usa el idioma del usuario actual de HA.

@@ -28,7 +28,7 @@ async def async_setup(hass, config):
     ])
     websocket_api.async_register_command(hass, websocket_accounts)
     for name in files:
-        frontend.add_extra_js_url(hass, f"/toyota_vehicle_manager/{name}?v=0.3.0-beta.7")
+        frontend.add_extra_js_url(hass, f"/toyota_vehicle_manager/{name}?v=0.3.0-beta.8")
     return True
 
 import logging

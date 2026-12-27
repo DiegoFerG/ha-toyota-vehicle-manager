@@ -1,4 +1,4 @@
-import {languageCode, translate} from "./frontend-i18n.js?v=0.3.0-beta.7";
+import {languageCode, translate} from "./frontend-i18n.js?v=0.3.0-beta.8";
 // Frontend only. No direct Toyota API requests. / Solo interfaz. No hay peticiones directas a la API de Toyota.
 const FIELDS = [
   "phev_usable_battery_level", "battery_range_ac", "battery_level", "battery_range",
