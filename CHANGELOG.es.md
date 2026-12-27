@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md)
 
+## 0.3.0-beta.9
+
+- Registra un paquete de interfaz autónomo al cargar la entrada de integración.
+
 ## 0.3.0-beta.8
 
 - Sustituye el icono por una imagen de un vehículo inspirado en el C-HR rojo persa, sin emblemas. Incluye una versión de alta resolución.

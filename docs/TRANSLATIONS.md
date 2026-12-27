@@ -17,3 +17,8 @@ Add a catalog in `frontend-i18n.js` using the language code and the English mess
 System notifications use the HA instance language. Backend logs use English. Keep explanatory source comments in English and Spanish. Comments and GitHub documents are static and cannot follow an individual HA user's language.
 
 Run the test suite after adding a language. Check the card, editor and integration flow in Home Assistant.
+
+## Building the frontend
+
+After editing the card sources or translations, run `npm run build` and commit
+the generated `garage-bundle.js`. The test suite checks that the bundle is current.

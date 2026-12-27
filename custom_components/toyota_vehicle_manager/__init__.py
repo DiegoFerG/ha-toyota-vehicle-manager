@@ -24,11 +24,9 @@ async def async_setup(hass, config):
     files = ("toyota-garage-card.js", "toyota-garage-classic-card.js")
     await hass.http.async_register_static_paths([
         StaticPathConfig(f"/toyota_vehicle_manager/{name}", str(base / name), False)
-        for name in (*files, "frontend-i18n.js")
+        for name in (*files, "frontend-i18n.js", "garage-bundle.js")
     ])
     websocket_api.async_register_command(hass, websocket_accounts)
-    for name in files:
-        frontend.add_extra_js_url(hass, f"/toyota_vehicle_manager/{name}?v=0.3.0-beta.8")
     return True
 
 import logging
@@ -201,6 +199,10 @@ async def async_setup_entry(hass, entry):
         hass.async_create_task(hass.config_entries.async_reload(entry.entry_id))
 
     entry.async_on_unload(async_track_time_interval(hass, check_sources, timedelta(seconds=60)))
+    # Register after setup. / Registra el recurso tras configurar la entrada.
+    bundle_url = f"/toyota_vehicle_manager/garage-bundle.js?v={VERSION}"
+    frontend.add_extra_js_url(hass, bundle_url)
+    entry.async_on_unload(lambda: frontend.remove_extra_js_url(hass, bundle_url))
     return True
 
 

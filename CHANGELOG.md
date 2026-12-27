@@ -2,6 +2,10 @@
 
 [Español](CHANGELOG.es.md)
 
+## 0.3.0-beta.9
+
+- Register a self-contained frontend bundle when the integration entry loads.
+
 ## 0.3.0-beta.8
 
 - Replace the integration icon with an unbranded Persian-red C-HR-inspired vehicle image. Include a high-resolution icon.
