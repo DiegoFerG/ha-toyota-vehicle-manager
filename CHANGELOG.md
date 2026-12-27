@@ -1,38 +1,26 @@
-# Historial de cambios
+# Changelog
+
+[Español](CHANGELOG.es.md)
+
+## 0.3.0-beta.7
+
+- Add a local integration icon and English/Spanish card and editor translations.
+- Use English as the default and add bilingual documentation and guidance for additional languages.
 
 ## 0.3.0-beta.6
 
-- Retira la tarjeta JavaScript heredada y su registro automático.
-- Declara Toyota EU como dependencia de carga. Debe instalarse por separado.
-- Conserva las dos tarjetas nuevas y su configuración en el editor.
-
-## 0.3.0-beta.6
-
-- Formulario de ambas tarjetas con campos etiquetados y espacio entre controles.
-- Opciones técnicas y nombres de cuenta en una sección avanzada plegable.
-
-## 0.3.0-beta.6
-
-- La cuenta y el vehículo se configuran en el editor de ambas tarjetas.
-- Las tarjetas no muestran selectores de cuenta ni de vehículo en el panel.
-
-## 0.3.0-beta.6
-
-- La tarjeta con selector reutiliza la presentación de la tarjeta clásica.
-- Se conserva la selección de cuenta y vehículo.
-
-## 0.3.0-beta.6
-
-- Dominio y nombres de tarjetas independientes del gestor local.
-- Recuperación de la tarjeta clásica y traslado del gestor de operaciones,
-  sensores, consignas y persistencia.
-- Selección de cuenta por vehículo y comprobación de fuentes ambiguas.
-- Migración pendiente de validación en una instancia real de Home Assistant.
+- Remove the legacy JavaScript card and its automatic registration.
+- Declare Toyota EU as a loading dependency. Install it separately.
+- Retain the two new cards and their editor configuration.
+- Label and space editor fields, with technical settings in a collapsible section.
+- Configure accounts and vehicles in the editor without dashboard selectors.
+- Reuse the classic presentation in the alternative card.
+- Restore the classic card, operation manager, sensors, temperature targets and persistence. Add account selection and ambiguous-source checks. Real HA migration validation remains pending.
 
 ## 0.2.0
 
-- Selector de cuentas y vehículos en la tarjeta alternativa.
+- Add account and vehicle selection to the alternative card.
 
 ## 0.1.0
 
-- Primera integración con tarjetas y detección de dependencia.
+- Initial integration with cards and dependency detection.

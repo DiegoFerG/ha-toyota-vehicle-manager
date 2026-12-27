@@ -1,7 +1,12 @@
+"""Shared integration constants.
+
+Constantes compartidas de la integración.
+"""
+
 DOMAIN = "toyota_vehicle_manager"
 TOYOTA_DOMAIN = "toyota"
 
-VERSION = "0.3.0-beta.6"
+VERSION = "0.3.0-beta.7"
 
 CONF_SOURCES = "sources"
 
@@ -58,7 +63,7 @@ CLIMATE_CONTROL_READONLY = "readonly"
 CLIMATE_CONTROL_HIDDEN = "hidden"
 
 
-# Persistent operation storage
+# Persistent operation storage / Almacenamiento persistente de operaciones
 
 STORAGE_VERSION = 1
 STORAGE_KEY = DOMAIN + ".operations"

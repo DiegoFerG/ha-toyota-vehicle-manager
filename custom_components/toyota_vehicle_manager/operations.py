@@ -1,3 +1,8 @@
+"""Per-vehicle remote operation management.
+
+Gestión de operaciones remotas por vehículo.
+"""
+
 import asyncio
 import logging
 import time
@@ -339,8 +344,8 @@ class OperationManager:
         sources = self.catalogue().get(vin, {}).get("sources", [])
         if sum(s["device_id"] == source["device_id"] for s in sources) > 1:
             raise HomeAssistantError(
-                "El dispositivo está asociado a varias cuentas. "
-                "La actualización por dispositivo sería ambigua"
+                "The device is linked to multiple accounts. "
+                "A device-targeted refresh would be ambiguous."
             )
 
     def resolve_coordinator(self, source):
@@ -416,7 +421,7 @@ class OperationManager:
         loop = asyncio.get_running_loop()
 
         # Additional margin for coordinator scheduling
-        # and processing of the Toyota response.
+        # and processing of the Toyota response. / Margen adicional para la planificación y el procesamiento de la respuesta de Toyota.
         deadline = (
             loop.time()
             + timeout_seconds
@@ -526,7 +531,7 @@ class OperationManager:
         try:
 
             # Persist the running operation before
-            # sending any remote request to Toyota.
+            # sending any remote request to Toyota. / Guarda la operación en curso antes de enviar una petición remota a Toyota.
             await self.async_save()
 
             async with asyncio.timeout(
@@ -619,11 +624,11 @@ class OperationManager:
 
                 self.finish_diagnostics(operation)
 
-                # Save the final state as completed.
+                # Save the final state as completed. / Guarda el estado final como completado.
                 operation.operation = OP_IDLE
 
                 # Keep the in-memory exclusion active
-                # while the final state is being saved.
+                # while the final state is being saved. / Mantén la exclusión en memoria mientras se guarda el estado final.
                 await self.storage.async_save_completed(
                     vin
                 )
@@ -732,7 +737,7 @@ class OperationManager:
         try:
 
             # Persist the running operation before
-            # sending any remote request to Toyota.
+            # sending any remote request to Toyota. / Guarda la operación en curso antes de enviar una petición remota a Toyota.
             await self.async_save()
 
             async with asyncio.timeout(
@@ -861,11 +866,11 @@ class OperationManager:
 
                 self.finish_diagnostics(operation)
 
-                # Save the final state as completed.
+                # Save the final state as completed. / Guarda el estado final como completado.
                 operation.operation = OP_IDLE
 
                 # Keep the in-memory exclusion active
-                # while the final state is being saved.
+                # while the final state is being saved. / Mantén la exclusión en memoria mientras se guarda el estado final.
                 await self.storage.async_save_completed(
                     vin
                 )

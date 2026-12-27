@@ -1,4 +1,9 @@
+import {languageCode, translate} from "./frontend-i18n.js?v=0.3.0-beta.7";
+
 class ToyotaVehicleClassicCard extends HTMLElement {
+    // Use the current HA user's language. / Usa el idioma del usuario actual de HA.
+    t(key, values) { return translate(languageCode(this._hass), key, values); }
+
 
     connectedCallback() {
         this.render();
@@ -100,19 +105,19 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         if (!this.valid(value) || !Number.isFinite(Number(value)))
             return "—";
 
-        return Number(value).toLocaleString("es-ES", {
+        return Number(value).toLocaleString(this._hass?.language || "en", {
             maximumFractionDigits: decimals
         });
     }
 
     date(suffix) {
         const value = this.state("sensor", suffix)?.state;
-        if (!this.valid(value)) return "Sin datos";
+        if (!this.valid(value)) return this.t("No data");
 
         const date = new Date(value);
-        if (isNaN(date.getTime())) return "Sin datos";
+        if (isNaN(date.getTime())) return this.t("No data");
 
-        return date.toLocaleString("es-ES");
+        return date.toLocaleString(this._hass?.language || "en");
     }
 
     getCardSize() {
@@ -132,12 +137,12 @@ class ToyotaVehicleClassicCard extends HTMLElement {
 
     get doors() {
         return [
-            ["Conductor", "puerta_conductor"],
-            ["Pasajero", "puerta_pasajero"],
-            ["Trasera izquierda", "puerta_trasera_izquierda"],
-            ["Trasera derecha", "puerta_trasera_derecha"],
-            ["Maletero", "maletero"],
-            ["Capó", "capo"]
+            [this.t("Driver"), "puerta_conductor"],
+            [this.t("Passenger"), "puerta_pasajero"],
+            [this.t("Rear left"), "puerta_trasera_izquierda"],
+            [this.t("Rear right"), "puerta_trasera_derecha"],
+            [this.t("Trunk"), "maletero"],
+            [this.t("Hood"), "capo"]
         ].map(([name, suffix]) => ({
             name,
             state: this.state("binary_sensor", suffix)?.state
@@ -151,9 +156,9 @@ class ToyotaVehicleClassicCard extends HTMLElement {
             [1, "M155 92 L137 100 V133 H155 Z", 182, 116, "DD"],
             [2, "M65 139 H83 V177 L65 184 Z", 38, 162, "TI"],
             [3, "M155 139 H137 V177 L155 184 Z", 182, 162, "TD"],
-            [4, "M82 219 H138 L143 237 H77 Z", 110, 260, "Maletero"],
+            [4, "M82 219 H138 L143 237 H77 Z", 110, 260, this.t("Trunk")],
             [5, "M80 25 Q110 18 140 25 L146 60 H74 Z",
-                110, 12, "Capó"]
+                110, 12, this.t("Hood")]
         ];
 
         const doors = this.doors;
@@ -166,18 +171,18 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         const known = doors.every(d => d.state === "off");
 
         const summary = opened.length
-            ? opened.map(d => d.name).join(", ") + ": abierto"
+            ? opened.map(d => d.name).join(", ") + ": " + this.t("open")
             : known
-                ? "Todos los accesos cerrados"
-                : "Estado incompleto";
+                ? this.t("All access points closed")
+                : this.t("Incomplete status");
 
         return `
             <div class="access-diagram">
-                <strong>Estado de los accesos</strong>
+                <strong>${this.t("Access status")}</strong>
 
                 <svg viewBox="0 0 220 270"
                      role="img"
-                     aria-label="Estado de los accesos">
+                     aria-label="${this.t("Access status")}">
 
                     <g fill="#454545">
                         <rect x="52" y="42" width="17"
@@ -226,9 +231,9 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                             <title>
                                 ${doors[i].name}:
                                 ${doors[i].state === "on"
-                                    ? "Abierto"
+                                    ? this.t("Open")
                                     : doors[i].state === "off"
-                                        ? "Cerrado" : "Sin datos"}
+                                        ? this.t("Closed") : this.t("No data")}
                             </title>
 
                             <path d="${path}"
@@ -254,7 +259,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
     }
 
     // --------------------------------------------------
-    // TERMOSTATO INTEGRADO
+    // Integrated thermostat / Termostato integrado
     // --------------------------------------------------
 
     climateTemperatureMode() {
@@ -338,16 +343,16 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         return `
             <div class="section thermostat">
                 <div class="thermostat-info">
-                    <strong>Climatización</strong>
+                    <strong>${this.t("Climate")}</strong>
 
                     <div class="muted">
-                        ${!available ? "Sin datos" :
-                            active ? "Encendida" : "Apagada"}
+                        ${!available ? this.t("No data") :
+                            active ? this.t("On") : this.t("Off")}
                     </div>
 
                     ${cabin !== "—" ? `
                         <div class="muted">
-                            Interior: ${cabin} °C
+                            ${this.t("Cabin: ")}${cabin} °C
                         </div>
                     ` : ""}
                 </div>
@@ -363,8 +368,8 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                 <div class="temperature-control">
                     ${editable ? `
                     <button id="temp-minus"
-                        aria-label="Reducir temperatura"
-                        title="Reducir la consigna de temperatura"
+                        aria-label="${this.t("Decrease temperature")}"
+                        title="${this.t("Decrease target temperature")}"
                         ${disabled || !available || !validTemp ||
                             temp <= min || this._tempPending
                             ? "disabled" : ""}>
@@ -378,15 +383,15 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                         </div>
                         <div class="muted">
                             ${pending !== null
-                                ? "Consigna pendiente"
-                                : "Temperatura guardada"}
+                                ? this.t("Pending target")
+                                : this.t("Saved temperature")}
                         </div>
                     </div>
 
                     ${editable ? `
                     <button id="temp-plus"
-                        aria-label="Aumentar temperatura"
-                        title="Aumentar la consigna de temperatura"
+                        aria-label="${this.t("Increase temperature")}"
+                        title="${this.t("Increase target temperature")}"
                         ${disabled || !available || !validTemp ||
                             temp >= max || this._tempPending
                             ? "disabled" : ""}>
@@ -397,12 +402,12 @@ class ToyotaVehicleClassicCard extends HTMLElement {
 
                 <div class="temperature-note">
                     ${!editable
-                        ? "Ajuste remoto de temperatura deshabilitado"
+                        ? this.t("Remote temperature adjustment disabled")
                         : this._tempPending
-                        ? "Guardando consigna..." 
+                        ? this.t("Saving target...") 
                         : pending !== null
-                            ? "Se aplicará en el próximo encendido"
-                            : "Se consultarán los ajustes de Toyota al encender"}
+                            ? this.t("Applied on the next start")
+                            : this.t("Toyota settings will be checked on start")}
                 </div>
                 ` : ""}
             </div>
@@ -451,7 +456,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                 }
             );
         } catch (error) {
-            this._message = "Error al cambiar la temperatura";
+            this._message = this.t("Could not change temperature");
             console.error(error);
         } finally {
             this._tempPending = false;
@@ -676,26 +681,26 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         if (remaining <= 0) return;
 
         const messages = {
-            refreshing: "Vehículo actualizado",
-            locking: "Vehículo bloqueado",
-            unlocking: "Vehículo desbloqueado",
+            refreshing: this.t("Vehicle updated"),
+            locking: this.t("Vehicle locked"),
+            unlocking: this.t("Vehicle unlocked"),
             climate_starting:
                 attrs.temperature_result === "mismatch"
-                    ? "Climatización encendida; temperatura no aplicada"
-                    : "Climatización encendida",
-            climate_stopping: "Climatización apagada"
+                    ? this.t("Climate started; temperature not applied")
+                    : this.t("Climate started"),
+            climate_stopping: this.t("Climate stopped")
         };
 
         const success = attrs.result === "success";
 
         const message = success
             ? messages[attrs.last_operation] ||
-                "Operación completada"
+                this.t("Operation completed")
             : attrs.result === "timeout"
-                ? "Sin confirmación: tiempo agotado"
+                ? this.t("Confirmation timed out")
                 : attrs.result === "cancelled"
-                    ? "Operación cancelada"
-                    : attrs.error || "Error de operación";
+                    ? this.t("Operation cancelled")
+                    : attrs.error ? this.t(attrs.error) : this.t("Operation failed");
 
         this.showManagerResult(
             message,
@@ -812,8 +817,8 @@ class ToyotaVehicleClassicCard extends HTMLElement {
             console.error("Toyota Vehicle Manager:", error);
 
             this.showManagerResult(
-                error?.message ||
-                    "Error al solicitar la operación",
+                error?.message ? this.t(error.message) :
+                    this.t("Could not request the operation"),
                 "error",
                 this._config.result_duration
             );
@@ -883,7 +888,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
 
                 this.completeHoldAnimation();
 
-                // Liberar la pulsacion antes de renderizar.
+                // Release the hold before rendering. / Libera la pulsación antes de renderizar.
                 cancel();
 
                 this.command(type);
@@ -916,7 +921,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
             event.preventDefault()
         );
 
-        // Alternativa accesible mediante teclado.
+        // Keyboard alternative / Alternativa accesible mediante teclado.
         element.addEventListener("keydown", event => {
             if (
                 event.key === "Enter" &&
@@ -927,7 +932,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                 event.preventDefault();
 
                 if (type === "refresh" ||
-                    window.confirm("¿Alternar el estado?"))
+                    window.confirm(this.t("Toggle the state?")))
                     this.command(type);
             }
         });
@@ -961,10 +966,10 @@ class ToyotaVehicleClassicCard extends HTMLElement {
             this._config.energy_type === "electric";
 
         const energyLabel = electric
-            ? "Batería" : "Combustible";
+            ? this.t("Battery") : this.t("Fuel");
 
         const energyDescription = electric
-            ? "Eléctrico" : "Gasolina";
+            ? this.t("Electric") : this.t("Gasoline");
 
         const fuel = this.number(this.energyLevelSensor());
         const range = this.number(this.energyRangeSensor());
@@ -1002,32 +1007,32 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         const pendingTemp = this.pendingTemperature();
 
         const unavailableHint = !admin
-            ? "Requiere permisos de administrador"
+            ? this.t("Administrator permissions required")
             : !this.managerAvailable()
-                ? "Gestor Toyota no disponible"
-                : "Operación en curso";
+                ? this.t("Toyota manager unavailable")
+                : this.t("Operation in progress");
 
         const refreshHint = vehicleBusy
             ? unavailableHint
-            : "Mantener pulsado para actualizar el vehículo";
+            : this.t("Hold to refresh the vehicle");
 
         const lockHint = vehicleBusy
             ? unavailableHint
             : locked
-                ? "Mantener pulsado para desbloquear el vehículo"
+                ? this.t("Hold to unlock the vehicle")
                 : unlocked
-                    ? "Mantener pulsado para bloquear el vehículo"
-                    : "Estado de bloqueo desconocido";
+                    ? this.t("Hold to lock the vehicle")
+                    : this.t("Unknown lock state");
 
         const climateHint = vehicleBusy
             ? unavailableHint
             : !climateKnown
-                ? "Estado de climatización desconocido"
+                ? this.t("Unknown climate state")
                 : climateOn
-                    ? "Mantener pulsado para apagar la climatización"
+                    ? this.t("Hold to stop climate")
                     : pendingTemp !== null
-                        ? `Mantener pulsado para encender a ${pendingTemp} °C`
-                        : "Mantener pulsado para encender con los ajustes guardados en Toyota";
+                        ? this.t("Hold to start at {temperature} °C", {temperature: pendingTemp})
+                        : this.t("Hold to start with saved Toyota settings");
 
         const lockPending = this.operationActive(
             "locking", "unlocking"
@@ -1041,8 +1046,8 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         const allClosed = doors.every(d => d.state === "off");
 
         const doorText = open.length
-            ? `${open.length} abierto(s)`
-            : allClosed ? "Cerrado" : "Sin datos";
+            ? `${open.length} ${this.t("open")}`
+            : allClosed ? this.t("Closed") : this.t("No data");
 
         const doorColor = open.length
             ? "#ef4444" : allClosed ? "#43a047" : "#888";
@@ -1380,7 +1385,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
     }
 
     
-    /* Animación de pulsación larga */
+    /* Hold animation / Animación de pulsación larga */
 
     .control {
         position: relative;
@@ -1578,7 +1583,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         overflow-wrap: anywhere;
     }
 
-    /* FORMATO AMPLIO */
+    /* WIDE LAYOUT / FORMATO AMPLIO */
 
     @container (min-width: 480px) {
 
@@ -1613,7 +1618,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         }
     }
 
-    /* FORMATO REDUCIDO */
+    /* REDUCED LAYOUT / FORMATO REDUCIDO */
 
     @container (max-width: 259px) {
 
@@ -1729,7 +1734,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         padding: 0;
     }
 
-    /* INDICADOR HORIZONTAL */
+    /* HORIZONTAL GAUGE / INDICADOR HORIZONTAL */
 
     .compact.size-small .gauge,
     .compact.size-mini .gauge {
@@ -1772,7 +1777,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         border-radius: 4px;
     }
 
-    /* FORMATO SMALL */
+    /* SMALL LAYOUT / FORMATO SMALL */
 
     .compact.size-small .overview {
         display: grid;
@@ -1821,7 +1826,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         margin: 0;
     }
 
-    /* FORMATO MINI */
+    /* MINI LAYOUT / FORMATO MINI */
 
     .compact.size-mini .overview {
         display: grid;
@@ -1911,7 +1916,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         margin: 0;
     }
 
-    /* CONTROLES COMPACTOS */
+    /* COMPACT CONTROLS / CONTROLES COMPACTOS */
 
     .compact.size-small .controls,
     .compact.size-mini .controls {
@@ -1941,7 +1946,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         display: none;
     }
 
-    /* FECHA Y RESULTADOS */
+    /* DATE AND RESULTS / FECHA Y RESULTADOS */
 
     .compact.size-small .footer,
     .compact.size-mini .footer {
@@ -1956,7 +1961,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         display: none;
     }
 
-    /* ADAPTACION AUTOMATICA DE SMALL */
+    /* AUTOMATIC SMALL LAYOUT / ADAPTACION AUTOMATICA DE SMALL */
 
     @container (max-width: 239px) {
 
@@ -2060,7 +2065,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
         <div class="vehicle-overview">
             <div class="overview">
                 <button class="vehicle" id="vehicle"
-                    title="Información del vehículo">
+                    title="${this.t("Vehicle information")}">
                     ${picture
                         ? `<img src="${this.escape(picture)}"
                                alt="Toyota">`
@@ -2155,10 +2160,10 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                     ` : ""}
 
                     <div class="metric-values">
-                        <div class="muted">Autonomía</div>
+                        <div class="muted">${this.t("Range")}</div>
                         <div class="value">${range} km</div>
 
-                        <div class="muted">Odómetro</div>
+                        <div class="muted">${this.t("Odometer")}</div>
                         <div class="value">${odometer} km</div>
                     </div>
                 </div>
@@ -2181,11 +2186,11 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                             "mdi:help-circle-outline"}">
                     </ha-icon>
 
-                    <div class="label">Bloqueo</div>
+                    <div class="label">${this.t("Lock")}</div>
                     <div class="status">
-                        ${lockPending ? "Procesando" :
-                            locked ? "Bloqueado" :
-                            unlocked ? "Desbloqueado" : "Sin datos"}
+                        ${lockPending ? this.t("Processing") :
+                            locked ? this.t("Locked") :
+                            unlocked ? this.t("Unlocked") : this.t("No data")}
                     </div>
                 </button>
 
@@ -2193,7 +2198,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                     <ha-icon icon="mdi:car-door"
                         style="color:${doorColor}">
                     </ha-icon>
-                    <div class="label">Puertas</div>
+                    <div class="label">${this.t("Doors")}</div>
                     <div class="status">${doorText}</div>
                 </div>
 
@@ -2210,11 +2215,11 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                         style="color:${climateOn ? "#2196f3" : "#888"}">
                     </ha-icon>
 
-                    <div class="label">Climatización</div>
+                    <div class="label">${this.t("Climate")}</div>
                     <div class="status">
-                        ${climatePending ? "Procesando" :
-                            !climateKnown ? "Sin datos" :
-                            climateOn ? "Encendido" : "Apagado"}
+                        ${climatePending ? this.t("Processing") :
+                            !climateKnown ? this.t("No data") :
+                            climateOn ? this.t("On") : this.t("Off")}
                     </div>
                 </button>
             </div>
@@ -2230,7 +2235,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
 
             ${hasLocation ? `
                 <div class="section">
-                    <strong>Ubicación del vehículo</strong>
+                    <strong>${this.t("Vehicle location")}</strong>
                     <div class="door-row">
                         <span class="muted">
                             ${latitude.toFixed(5)},
@@ -2238,7 +2243,7 @@ class ToyotaVehicleClassicCard extends HTMLElement {
                         </span>
                         <button id="location">
                             <ha-icon icon="mdi:map-marker"></ha-icon>
-                            Ver mapa
+                            ${this.t("View map")}
                         </button>
                     </div>
                 </div>
@@ -2247,18 +2252,18 @@ class ToyotaVehicleClassicCard extends HTMLElement {
             <div class="footer">
                 ${!this.managerAvailable() ? `
                     <div style="color:#ef4444">
-                        Gestor Toyota no disponible
+                        ${this.t("Toyota manager unavailable")}
                     </div>
                 ` : ""}
                 <span class="footer-label">
-                    Última consulta correcta:
+                    ${this.t("Last successful fetch:")}
                 </span>
                 <span class="footer-date">
                     ${this.date("ultima_recuperacion_correcta")}
                 </span>
 
                 ${detailed ? `<div>
-                    Último estado del coche:
+                    ${this.t("Last vehicle status:")}
                     ${this.date(
                         "estado_notificado_por_ultima_vez_por_el_coche"
                     )}
@@ -2339,7 +2344,7 @@ window.customCards = window.customCards || [];
 window.customCards.push({
     type: "toyota-garage-classic-card",
     name: "Toyota Garage Classic Card",
-    description: "Monitorización y control de vehículos Toyota",
+    description: "Toyota vehicle monitoring and control",
     preview: true
 });
 

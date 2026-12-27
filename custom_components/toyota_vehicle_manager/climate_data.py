@@ -1,4 +1,7 @@
-"""Read available Toyota climate values without issuing vehicle commands."""
+"""Read available Toyota climate values without issuing vehicle commands.
+
+Lectura de los valores de climatización disponibles sin enviar órdenes.
+"""
 
 import math
 

@@ -1,4 +1,7 @@
-"""Remote commands for Toyota Vehicle Manager."""
+"""Remote commands for Toyota Vehicle Manager.
+
+Órdenes remotas de Toyota Vehicle Manager.
+"""
 
 import asyncio
 import logging
@@ -139,7 +142,7 @@ async def command_climate(
 
     if enabled:
 
-        # Read saved remote climate settings before starting.
+        # Read saved remote climate settings before starting. / Lee los ajustes remotos de climatización guardados antes de iniciar.
         await vehicle.update(
             only=["climate_settings"]
         )

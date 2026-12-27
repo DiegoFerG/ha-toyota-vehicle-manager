@@ -1,3 +1,8 @@
+"""Per-vehicle busy sensor.
+
+Sensor de operaciones en curso por vehículo.
+"""
+
 from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
     BinarySensorDeviceClass

@@ -17,3 +17,18 @@ print("Metadatos correctos")
 assert "toyota" in manifest["dependencies"]
 assert not (component / "toyota-vehicle-card.js").exists()
 assert (component / "toyota-garage-classic-card.js").is_file()
+
+assert (component / "brand" / "icon.png").is_file()
+english = json.loads((component / "translations" / "en.json").read_text())
+spanish = json.loads((component / "translations" / "es.json").read_text())
+assert english == json.loads((component / "strings.json").read_text())
+
+def keys(value, prefix=""):
+    if isinstance(value, dict):
+        return {key for name, child in value.items()
+                for key in keys(child, f"{prefix}.{name}")}
+    return {prefix}
+
+assert keys(english) == keys(spanish), "Translation keys differ"
+assert (root / "README.es.md").is_file()
+assert (root / "CHANGELOG.es.md").is_file()

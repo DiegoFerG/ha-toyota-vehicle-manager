@@ -4,17 +4,114 @@
     "step": {
       "user": {
         "title": "Toyota Vehicle Manager",
-        "description": "Configura primero las cuentas en Toyota Connected Services. Este gestor utiliza sus vehículos y controles."
+        "description": "Configure your accounts in Toyota Connected Services first. This manager uses their vehicles and controls."
       }
     },
-    "abort": {"single_instance_allowed": "El gestor ya está configurado."}
+    "abort": {
+      "single_instance_allowed": "The manager is already configured."
+    }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Vehículos y cuentas",
-        "description": "Selecciona la cuenta de origen de cada vehículo. La consigna remota está deshabilitada por defecto."
+        "title": "Vehicles and accounts",
+        "description": "No Toyota vehicles are available. Configure Toyota Connected Services first."
+      },
+      "vehicle": {
+        "title": "Vehicles and accounts",
+        "description": "Select the account and climate settings for {vehicle}.",
+        "data": {
+          "source": "Toyota account",
+          "climate": "Climate target"
+        }
       }
+    }
+  },
+  "selector": {
+    "climate_mode": {
+      "options": {
+        "readonly": "Read only",
+        "enabled": "Allow target temperature",
+        "hidden": "Hide"
+      }
+    }
+  },
+  "services": {
+    "refresh_vehicle": {
+      "name": "Refresh vehicle",
+      "description": "Request a fresh vehicle status.",
+      "fields": {
+        "vin": {
+          "name": "VIN"
+        },
+        "timeout_seconds": {
+          "name": "Timeout"
+        }
+      }
+    },
+    "lock_vehicle": {
+      "name": "Lock vehicle",
+      "description": "Request vehicle locking.",
+      "fields": {
+        "vin": {
+          "name": "VIN"
+        },
+        "timeout_seconds": {
+          "name": "Timeout"
+        }
+      }
+    },
+    "unlock_vehicle": {
+      "name": "Unlock vehicle",
+      "description": "Request vehicle unlocking.",
+      "fields": {
+        "vin": {
+          "name": "VIN"
+        },
+        "timeout_seconds": {
+          "name": "Timeout"
+        }
+      }
+    },
+    "start_climate": {
+      "name": "Start climate",
+      "description": "Request climate start using saved settings.",
+      "fields": {
+        "vin": {
+          "name": "VIN"
+        },
+        "timeout_seconds": {
+          "name": "Timeout"
+        }
+      }
+    },
+    "stop_climate": {
+      "name": "Stop climate",
+      "description": "Request climate stop.",
+      "fields": {
+        "vin": {
+          "name": "VIN"
+        },
+        "timeout_seconds": {
+          "name": "Timeout"
+        }
+      }
+    },
+    "set_temperature": {
+      "name": "Prepare climate target",
+      "description": "Save a target for the next climate start.",
+      "fields": {
+        "vin": {
+          "name": "VIN"
+        },
+        "temperature": {
+          "name": "Target temperature"
+        }
+      }
+    },
+    "discover": {
+      "name": "List available vehicles",
+      "description": "Return the vehicles known to the manager."
     }
   }
 }

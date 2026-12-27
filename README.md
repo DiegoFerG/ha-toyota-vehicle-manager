@@ -1,103 +1,57 @@
 # Toyota Vehicle Manager
 
-Versión de pruebas 0.3.0-beta.6. Gestor y tarjetas para Home Assistant.
-Utiliza Toyota EU community integration (dominio `toyota`) como origen de datos
-y acceso a Toyota. Repositorio independiente y no oficial.
+![Toyota Vehicle Manager](custom_components/toyota_vehicle_manager/brand/icon.png)
 
-## Flujo de desarrollo
+[Español](README.es.md)
 
-GitHub es la fuente de referencia del proyecto. Los cambios se implementan y
-revisan en este repositorio mediante ramas, pruebas y CI. El gestor se desarrolla y distribuye desde este repositorio. No requiere archivos del gestor antiguo de Helix.
+A Home Assistant manager and dashboard cards for Toyota vehicles. This independent, unofficial project uses the community Toyota EU integration (domain `toyota`) for communication with Toyota.
 
-La integración Toyota EU (dominio `toyota`) sigue siendo la dependencia de
-comunicación con Toyota. Para desarrollar se usan pruebas automatizadas con
-datos simulados. La validación en una instancia real de Home Assistant queda
-pendiente hasta que se decida probar una versión del repositorio.
+## Installation
 
-## Actualización desde 0.2.0
+1. Install and configure Toyota EU separately, with one entry per Toyota account.
+2. Add this repository to Marketplace or HACS as a custom integration and install Toyota Vehicle Manager.
+3. Restart Home Assistant, then add Toyota Vehicle Manager under Settings → Devices & services.
+4. Edit a dashboard, add a Toyota Garage Card or Toyota Garage Classic Card, and select the account and vehicle in the editor.
 
-Se conserva el dominio `toyota_vehicle_manager` para permitir la actualización
-desde Marketplace o HACS. La actualización reemplaza el código del gestor
-anterior. Haz una copia completa de Home Assistant antes de actualizar,
-incluidos la configuración y los registros de entidades.
+The integration declares `toyota` as a loading dependency. Marketplace does not automatically download another custom integration. No Toyota credentials are stored by this manager.
 
-Tras actualizar, reinicia Home Assistant desde su interfaz. La entrada anterior
-usa la versión de configuración 1 y datos vacíos. Revisa las opciones de cuentas
-y las entidades tras el reinicio. La tarjeta anterior
-`custom:toyota-vehicle-card` ya no se carga. Sustitúyela por
-`custom:toyota-garage-card` o `custom:toyota-garage-classic-card` antes de
-actualizar. Retira también cualquier recurso antiguo añadido manualmente.
-Las entidades nuevas pueden tener identificadores distintos. Comprueba los
-paneles y automatizaciones. No envíes órdenes al vehículo durante la validación.
+## Cards
 
-Toyota EU debe estar instalada y configurada por separado. No se modifican sus
-credenciales ni sus entradas. La actualización todavía requiere validación real
-en Home Assistant.
-
-## Funciones
-
-- Descubrimiento de vehículos y elección de cuenta por VIN.
-- Tarjeta clásica recuperada del diseño local, con vista compacta y detallada,
-  indicador semicircular, aperturas, controles de pulsación mantenida y diagnóstico.
-- Tarjeta alternativa con selector de cuenta y vehículo.
-- Operaciones de actualización, cierre y climatización con estados, exclusión
-  por vehículo y confirmación de resultados.
-- Consigna de temperatura pendiente para el próximo encendido, con validación
-  de rango y paso. Deshabilitada por defecto.
-- Persistencia de operaciones y consigna pendiente. Las operaciones interrumpidas
-  se marcan al restaurar el estado.
-- Ubicación de la tarjeta clásica visible solo para administradores.
-
-La implementación de operaciones reutiliza interfaces internas de la integración
-Toyota comunitaria y de pytoyoda. Sus cambios pueden afectar a la compatibilidad.
-No se incluyen credenciales. Si un dispositivo pertenece a varias cuentas, se
-bloquean las actualizaciones y órdenes de cierre que podrían dirigirse a todas
-ellas. Selecciona la cuenta en las opciones para identificar la fuente.
-
-## Tarjeta clásica
-
-Tras configurar el gestor, copia el ID de dispositivo Toyota desde Home
-Assistant. Ejemplo de configuración de la tarjeta en YAML
+Both cards offer compact and detailed views. Account and vehicle selection is saved in the editor and no selector is shown on the dashboard. The cards display energy level, range, odometer, locks, doors, climate and, for administrators, location when available.
 
 ```yaml
 type: custom:toyota-garage-classic-card
-device_id: ID_DEL_DISPOSITIVO
-account_id: ID_DE_LA_ENTRADA_TOYOTA
+device_id: TOYOTA_DEVICE_ID
+account_id: TOYOTA_CONFIG_ENTRY_ID
 mode: detailed
-energy_type: electric
+energy_type: fuel
 ```
-
-Para gasolina o híbrido con combustible usa `energy_type: fuel`. Puedes indicar
-`vehicle_image` con una imagen propia servida por Home Assistant y
-`navigation_path` para abrir una vista. Se admiten `manager_operation_entity`,
-`manager_busy_entity` y `entity_map` para ajustar identificadores. Si el
-registro no proporciona una imagen, se muestra el icono de sustitución.
-
-## Tarjeta con configuración de cuenta
 
 ```yaml
 type: custom:toyota-garage-card
 mode: detail
-account_id: ID_DE_LA_ENTRADA_TOYOTA
-vehicle_id: ID_DEL_DISPOSITIVO
+account_id: TOYOTA_CONFIG_ENTRY_ID
+vehicle_id: TOYOTA_DEVICE_ID
 ```
 
-La selección de cuenta y vehículo queda guardada en el editor de la tarjeta.
-Toyota EU debe instalarse por separado. El manifiesto declara `toyota` como
-dependencia de carga. Marketplace no descarga automáticamente la integración
-personalizada de Toyota.
+Use `energy_type: electric` for an electric vehicle. Optional settings include `vehicle_image`, `navigation_path`, `manager_operation_entity`, `manager_busy_entity` and `entity_map`. If no image is available, a fallback icon is shown.
 
-## Desarrollo y límites
+## Operations and accounts
 
-`npm test`, `python3 tests/validate.py` y
-`python3 -m compileall -q custom_components` comprueban la estructura y sintaxis.
-Las pruebas no sustituyen una instalación real de Home Assistant ni verifican
-órdenes en vehículos. Esta versión necesita validación en Home Assistant antes
-de retirar el gestor local. No se ha certificado compatibilidad con todas las
-versiones de la integración Toyota.
+The manager discovers vehicles by VIN and lets you select the source account. Remote operations track progress and results, with one operation per vehicle at a time. Temperature targets are disabled by default and can be enabled in the integration options. Interrupted operations are marked on restoration. Location is shown only to administrators.
 
-## Selección de cuenta y vehículo
+Toyota's community integration and pytoyoda provide internal interfaces used by remote operations. Their changes can affect compatibility. Device-targeted refresh is blocked when multiple accounts share the same device and the source would be ambiguous.
 
-En el editor de cualquiera de las dos tarjetas selecciona la cuenta Toyota
-y el vehículo. La selección queda guardada en la configuración de la tarjeta.
-El panel no muestra selectores de cuenta ni de vehículo.
+## Upgrading from 0.2.0
+
+Back up Home Assistant, including configuration and entity registries. The domain `toyota_vehicle_manager` remains unchanged. Replace old `custom:toyota-vehicle-card` cards with one of the new cards and remove any manually added old resource. Update through Marketplace or HACS and restart Home Assistant. Review account options, dashboards and automations because entity IDs may change. Avoid sending vehicle commands during initial validation.
+
+## Languages
+
+English is the default and Spanish is available. The card and editor use the current Home Assistant user's language, with English fallback. Home Assistant translates the integration flow from its translation files. System notifications use the instance language. Repository documents and source comments are maintained in English and Spanish and do not change with the HA user language.
+
+See [translation guide](docs/TRANSLATIONS.md) and [Spanish guide](docs/TRANSLATIONS.es.md) to add another language.
+
+## Development
+
+GitHub is the source of truth. Run `npm test`, `python3 tests/validate.py`, `python3 -m unittest discover -s tests -p 'test_*.py'` and `python3 -m compileall -q custom_components`. Tests use simulated data and do not contact vehicles. Real Home Assistant and Toyota compatibility still require validation.

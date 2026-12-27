@@ -1,3 +1,8 @@
+"""Toyota vehicle manager sensors.
+
+Sensores del gestor de vehículos Toyota.
+"""
+
 from datetime import timedelta
 
 from homeassistant.components.sensor import (

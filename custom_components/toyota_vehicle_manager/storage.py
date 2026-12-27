@@ -1,4 +1,7 @@
-"""Persistent Toyota Vehicle Manager operation state."""
+"""Persistent Toyota Vehicle Manager operation state.
+
+Persistencia del estado de las operaciones.
+"""
 
 import asyncio
 import logging
@@ -203,7 +206,7 @@ class OperationStorage:
                     "the operation result was confirmed"
                 )
 
-                # The actual completion time is unknown.
+                # The actual completion time is unknown. / Se desconoce la hora real de finalización.
                 operation.finished_at = None
                 operation.duration_seconds = None
 
@@ -216,7 +219,7 @@ class OperationStorage:
                     )
 
                     # Avoid reusing a potentially consumed
-                    # climate temperature request.
+                    # climate temperature request. / Evita reutilizar una petición de temperatura que podría haberse consumido.
                     operation.pending_temperature = None
 
                 interrupted += 1

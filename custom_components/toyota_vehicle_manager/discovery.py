@@ -1,4 +1,7 @@
-"""Discover Toyota vehicles and resolve an explicitly selected account."""
+"""Discover Toyota vehicles and resolve an explicitly selected account.
+
+Detección de vehículos y selección explícita de cuenta.
+"""
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import device_registry as dr, entity_registry as er

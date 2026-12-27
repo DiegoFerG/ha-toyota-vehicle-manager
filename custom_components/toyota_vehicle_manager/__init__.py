@@ -1,4 +1,7 @@
-"""Toyota Vehicle Manager integration."""
+"""Toyota Vehicle Manager integration.
+
+Integración Toyota Vehicle Manager.
+"""
 
 from pathlib import Path
 from datetime import timedelta
@@ -9,17 +12,23 @@ from homeassistant.components.http import StaticPathConfig
 
 from .accounts import websocket_accounts
 
+# System notifications use the HA instance language. / Los avisos usan el idioma de la instancia.
+DEPENDENCY_NOTICE = {
+    "en": "Install and configure Toyota EU community integration before using the manager.",
+    "es": "Instala y configura Toyota EU community integration antes de usar el gestor.",
+}
+
 async def async_setup(hass, config):
     """Register frontend resources under unique paths."""
     base = Path(__file__).parent
     files = ("toyota-garage-card.js", "toyota-garage-classic-card.js")
     await hass.http.async_register_static_paths([
         StaticPathConfig(f"/toyota_vehicle_manager/{name}", str(base / name), False)
-        for name in files
+        for name in (*files, "frontend-i18n.js")
     ])
     websocket_api.async_register_command(hass, websocket_accounts)
     for name in files:
-        frontend.add_extra_js_url(hass, f"/toyota_vehicle_manager/{name}?v=0.3.0-beta.6")
+        frontend.add_extra_js_url(hass, f"/toyota_vehicle_manager/{name}?v=0.3.0-beta.7")
     return True
 
 import logging
@@ -175,7 +184,7 @@ async def async_setup_entry(hass, entry):
         else:
             persistent_notification.async_create(
                 hass,
-                "Instala y configura Toyota EU community integration antes de usar el gestor.",
+                DEPENDENCY_NOTICE.get(hass.config.language.split("-")[0], DEPENDENCY_NOTICE["en"]),
                 "Toyota Vehicle Manager", notice,
             )
 

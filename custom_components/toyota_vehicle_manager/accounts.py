@@ -1,4 +1,7 @@
-"""Read-only account and vehicle discovery for the card."""
+"""Read-only account and vehicle discovery for the card.
+
+Consulta de cuentas y vehículos en modo de solo lectura.
+"""
 
 import re
 
@@ -39,7 +42,7 @@ def websocket_accounts(hass, connection, msg):
                 continue
             name = device.name_by_user or device.name
             if not name or re.fullmatch(r"[A-HJ-NPR-Z0-9]{17}", name, re.I) or "@" in name:
-                name = f"Vehículo {len(vehicles) + 1}"
+                name = f"Vehicle {len(vehicles) + 1}"
             mapped = keys.setdefault(device_id, {})
             for domain in ("climate", "lock", "device_tracker"):
                 candidates = [eid for eid in entity_ids if eid.startswith(domain + ".")]
@@ -52,7 +55,7 @@ def websocket_accounts(hass, connection, msg):
         if vehicles or connection.user.is_admin:
             accounts.append({
                 "id": entry.entry_id,
-                "name": f"Cuenta {index}",
+                "name": f"Account {index}",
                 "loaded": entry.state.value == "loaded",
                 "vehicles": vehicles,
             })

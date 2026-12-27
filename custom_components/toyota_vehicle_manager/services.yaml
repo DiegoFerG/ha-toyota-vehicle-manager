@@ -1,5 +1,5 @@
 refresh_vehicle:
-  name: Actualizar vehículo
+  name: Refresh vehicle
   fields:
     vin:
       required: true
@@ -13,7 +13,7 @@ refresh_vehicle:
           max: 120
           unit_of_measurement: s
 lock_vehicle:
-  name: Bloquear vehículo
+  name: Lock vehicle
   fields: &vehicle_fields
     vin:
       required: true
@@ -27,16 +27,16 @@ lock_vehicle:
           max: 120
           unit_of_measurement: s
 unlock_vehicle:
-  name: Desbloquear vehículo
+  name: Unlock vehicle
   fields: *vehicle_fields
 start_climate:
-  name: Encender climatización
+  name: Start climate
   fields: *vehicle_fields
 stop_climate:
-  name: Apagar climatización
+  name: Stop climate
   fields: *vehicle_fields
 set_temperature:
-  name: Preparar consigna de climatización
+  name: Prepare climate target
   fields:
     vin:
       required: true
@@ -51,4 +51,4 @@ set_temperature:
           step: 0.5
           unit_of_measurement: °C
 discover:
-  name: Consultar vehículos disponibles
+  name: List available vehicles

@@ -7,14 +7,111 @@
         "description": "Configura primero las cuentas en Toyota Connected Services. Este gestor utiliza sus vehículos y controles."
       }
     },
-    "abort": {"single_instance_allowed": "El gestor ya está configurado."}
+    "abort": {
+      "single_instance_allowed": "El gestor ya está configurado."
+    }
   },
   "options": {
     "step": {
       "init": {
         "title": "Vehículos y cuentas",
-        "description": "Selecciona la cuenta de origen de cada vehículo. La consigna remota está deshabilitada por defecto."
+        "description": "No hay vehículos Toyota disponibles. Configura primero Toyota Connected Services."
+      },
+      "vehicle": {
+        "title": "Vehículos y cuentas",
+        "description": "Selecciona la cuenta y los ajustes de climatización para {vehicle}.",
+        "data": {
+          "source": "Cuenta Toyota",
+          "climate": "Consigna de climatización"
+        }
       }
+    }
+  },
+  "selector": {
+    "climate_mode": {
+      "options": {
+        "readonly": "Solo lectura",
+        "enabled": "Permitir consigna",
+        "hidden": "Ocultar"
+      }
+    }
+  },
+  "services": {
+    "refresh_vehicle": {
+      "name": "Actualizar vehículo",
+      "description": "Solicita el estado actualizado del vehículo.",
+      "fields": {
+        "vin": {
+          "name": "Bastidor (VIN)"
+        },
+        "timeout_seconds": {
+          "name": "Tiempo de espera"
+        }
+      }
+    },
+    "lock_vehicle": {
+      "name": "Bloquear vehículo",
+      "description": "Solicita el bloqueo del vehículo.",
+      "fields": {
+        "vin": {
+          "name": "Bastidor (VIN)"
+        },
+        "timeout_seconds": {
+          "name": "Tiempo de espera"
+        }
+      }
+    },
+    "unlock_vehicle": {
+      "name": "Desbloquear vehículo",
+      "description": "Solicita el desbloqueo del vehículo.",
+      "fields": {
+        "vin": {
+          "name": "Bastidor (VIN)"
+        },
+        "timeout_seconds": {
+          "name": "Tiempo de espera"
+        }
+      }
+    },
+    "start_climate": {
+      "name": "Encender climatización",
+      "description": "Solicita encender la climatización con los ajustes guardados.",
+      "fields": {
+        "vin": {
+          "name": "Bastidor (VIN)"
+        },
+        "timeout_seconds": {
+          "name": "Tiempo de espera"
+        }
+      }
+    },
+    "stop_climate": {
+      "name": "Apagar climatización",
+      "description": "Solicita apagar la climatización.",
+      "fields": {
+        "vin": {
+          "name": "Bastidor (VIN)"
+        },
+        "timeout_seconds": {
+          "name": "Tiempo de espera"
+        }
+      }
+    },
+    "set_temperature": {
+      "name": "Preparar consigna de climatización",
+      "description": "Guarda una consigna para el próximo encendido de la climatización.",
+      "fields": {
+        "vin": {
+          "name": "Bastidor (VIN)"
+        },
+        "temperature": {
+          "name": "Temperatura objetivo"
+        }
+      }
+    },
+    "discover": {
+      "name": "Consultar vehículos disponibles",
+      "description": "Devuelve los vehículos conocidos por el gestor."
     }
   }
 }

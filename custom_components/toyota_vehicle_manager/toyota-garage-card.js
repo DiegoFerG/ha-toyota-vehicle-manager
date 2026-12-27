@@ -1,4 +1,5 @@
-// Toyota Vehicle Manager — frontend only. No direct Toyota API requests.
+import {languageCode, translate} from "./frontend-i18n.js?v=0.3.0-beta.7";
+// Frontend only. No direct Toyota API requests. / Solo interfaz. No hay peticiones directas a la API de Toyota.
 const FIELDS = [
   "phev_usable_battery_level", "battery_range_ac", "battery_level", "battery_range",
   "fuel_level", "fuel_range", "total_range", "odometer", "charging_status",
@@ -24,7 +25,7 @@ export function resolveEntities(config, entities = {}) {
   }
   return {...result, ...(config.entities || {})};
 }
-// Keep selections within one config entry, even when two accounts share a device.
+// Keep selections within one entry. / Mantén la selección dentro de una entrada.
 export function selectCatalog(accounts, config = {}, selection = {}) {
   const anchors = [config.entity, ...Object.values(config.entities || {})].filter(Boolean);
   const matches = v => v.id === config.vehicle_id || v.id === config.device_id ||
@@ -47,7 +48,7 @@ function el(tag, text, cls) {
   if (cls) node.className = cls;
   return node;
 }
-// The account selector and the classic card share the same vehicle presentation.
+// Both cards share the vehicle presentation. / Ambas tarjetas comparten la presentación del vehículo.
 export function classicConfig(config, account, vehicle, selected = false) {
   const mapped = {...(vehicle?.keys || {})};
   if (!selected) {
@@ -76,7 +77,7 @@ class ToyotaVehicleCard extends HTMLElement {
   static getStubConfig() { return {type: "custom:toyota-garage-card", mode: "detail"}; }
   setConfig(config) {
     if (config.mode && !["compact", "detail", "detailed"].includes(config.mode)) {
-      throw new Error("mode debe ser compact o detail");
+      throw new Error("mode must be compact or detail");
     }
     this.config = {...config};
     this._selection = undefined;
@@ -131,7 +132,9 @@ class ToyotaVehicleCardEditor extends HTMLElement {
   }
   set hass(h) {
     const first = !this._hass;
+    const previousLanguage = languageCode(this._hass);
     this._hass = h;
+    if (!first && previousLanguage !== languageCode(h)) this.render();
     if (first) {
       this.render();
       h.callWS({type:"toyota_vehicle_manager/accounts"}).then(accounts => {
@@ -152,6 +155,7 @@ class ToyotaVehicleCardEditor extends HTMLElement {
   }
   render() {
     if (!this.config) return;
+    const t = key => translate(languageCode(this._hass), key);
     const root = this.shadowRoot;
     root.replaceChildren();
     const style = el("style");
@@ -207,48 +211,48 @@ class ToyotaVehicleCardEditor extends HTMLElement {
     const account = accounts.find(a => a.id === accountId);
     const vehicleId = this.config.vehicle_id || this.config.device_id || (hasAnchor ? current.vehicle?.id : "");
     const accountName = a => this.config.account_names?.[a.id] || a.name;
-    field(form, "Cuenta Toyota", dropdown(accounts.map(a => [a.id, accountName(a)]), accountId, id => {
+    field(form, t("Toyota account"), dropdown(accounts.map(a => [a.id, accountName(a)]), accountId, id => {
       this.update({account_id:id || undefined, vehicle_id:undefined, device_id:undefined,
         entity:undefined, entities:undefined, entity_map:undefined}, true);
-    }, accounts.length ? "Selecciona una cuenta" : "Sin cuentas disponibles"));
-    field(form, "Vehículo", dropdown((account?.vehicles || []).map(v => [v.id, v.name]), vehicleId, id => {
+    }, accounts.length ? t("Select an account") : t("No accounts available")));
+    field(form, t("Vehicle"), dropdown((account?.vehicles || []).map(v => [v.id, v.name]), vehicleId, id => {
       this.update({vehicle_id:id || undefined, device_id:id || undefined,
         entity:undefined, entities:undefined, entity_map:undefined}, true);
-    }, "Selecciona un vehículo"));
+    }, t("Select a vehicle")));
     if (!accounts.length) form.append(el("div", this._loadError
-      ? "No se pudo consultar la lista de cuentas Toyota."
-      : "Configura Toyota Connected Services para ver las cuentas.", "hint"));
-    field(form, "Nombre de la tarjeta", input(this.config.name, "Nombre del vehículo",
-      name => this.update({name:name || undefined})), "Opcional. Puedes usar un nombre personalizado.");
+      ? t("Could not load Toyota accounts.")
+      : t("Configure Toyota Connected Services to see accounts."), "hint"));
+    field(form, t("Card name"), input(this.config.name, t("Vehicle name"),
+      name => this.update({name:name || undefined})), t("Optional. Use a custom name."));
     const row = el("div", undefined, "row");
     form.append(row);
-    field(row, "Presentación", dropdown([["compact","Compacta"],["detailed","Detallada"]],
+    field(row, t("Display"), dropdown([["compact",t("Compact")],["detailed",t("Detailed")]],
       this.config.mode === "detail" ? "detailed" : this.config.mode || "compact",
       mode => this.update({mode})));
-    field(row, "Tipo de energía", dropdown([["fuel","Combustible"],["electric","Eléctrico"]],
+    field(row, t("Energy type"), dropdown([["fuel",t("Fuel")],["electric",t("Electric")]],
       this.config.energy_type || "fuel", energy_type => this.update({energy_type})));
     const details = el("details");
     details.open = !!this._advancedOpen;
     details.ontoggle = () => { this._advancedOpen = details.open; };
-    details.append(el("summary", "Opciones avanzadas"));
+    details.append(el("summary", t("Advanced options")));
     const advanced = el("div", undefined, "advanced");
     details.append(advanced); form.append(details);
     for (const [key,label,placeholder] of [
-      ["entity","Entidad Toyota de referencia","sensor.…"],
-      ["device_id","ID del dispositivo","ID de Home Assistant"]
+      ["entity",t("Reference Toyota entity"),"sensor.…"],
+      ["device_id",t("Device ID"),t("Home Assistant ID")]
     ]) {
       field(advanced, label, input(this.config[key], placeholder, value => {
         this.update({[key]:value || undefined});
       }));
     }
     for (const account of accounts) {
-      field(advanced, "Nombre de " + account.name, input(this.config.account_names?.[account.id],
+      field(advanced, t("Name for ") + account.name, input(this.config.account_names?.[account.id],
         account.name, name => this.update({account_names:{...this.config.account_names, [account.id]:name}})));
     }
     const check = el("input"); check.type = "checkbox"; check.checked = !!this.config.allow_refresh;
     check.onchange = () => this.update({allow_refresh:check.checked});
     const label = el("label", undefined, "check");
-    label.append(check, el("span", "Permitir solicitar el estado al vehículo"));
+    label.append(check, el("span", t("Allow requesting vehicle status")));
     advanced.append(label);
   }
 }
@@ -256,5 +260,5 @@ if (!customElements.get("toyota-garage-card")) customElements.define("toyota-gar
 if (!customElements.get("toyota-garage-card-editor")) customElements.define("toyota-garage-card-editor", ToyotaVehicleCardEditor);
 window.customCards = window.customCards || [];
 if (!window.customCards.some(c => c.type === "toyota-garage-card")) {
-  window.customCards.push({type:"toyota-garage-card",name:"Toyota Garage Card",description:"Resumen y detalle de un vehículo Toyota"});
+  window.customCards.push({type:"toyota-garage-card",name:"Toyota Garage Card",description:"Toyota vehicle summary and details"});
 }
