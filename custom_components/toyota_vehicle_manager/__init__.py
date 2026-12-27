@@ -12,14 +12,14 @@ from .accounts import websocket_accounts
 async def async_setup(hass, config):
     """Register frontend resources under unique paths."""
     base = Path(__file__).parent
-    files = ("toyota-garage-card.js", "toyota-garage-classic-card.js", "toyota-vehicle-card.js")
+    files = ("toyota-garage-card.js", "toyota-garage-classic-card.js")
     await hass.http.async_register_static_paths([
         StaticPathConfig(f"/toyota_vehicle_manager/{name}", str(base / name), False)
         for name in files
     ])
     websocket_api.async_register_command(hass, websocket_accounts)
     for name in files:
-        frontend.add_extra_js_url(hass, f"/toyota_vehicle_manager/{name}?v=0.3.0-beta.5")
+        frontend.add_extra_js_url(hass, f"/toyota_vehicle_manager/{name}?v=0.3.0-beta.6")
     return True
 
 import logging

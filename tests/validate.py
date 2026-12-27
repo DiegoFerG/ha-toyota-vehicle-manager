@@ -13,3 +13,7 @@ for file in component.rglob("*.json"):
     json.loads(file.read_text())
 assert manifest["version"] == json.loads((root / "package.json").read_text())["version"]
 print("Metadatos correctos")
+
+assert "toyota" in manifest["dependencies"]
+assert not (component / "toyota-vehicle-card.js").exists()
+assert (component / "toyota-garage-classic-card.js").is_file()

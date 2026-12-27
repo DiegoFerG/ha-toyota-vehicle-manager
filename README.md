@@ -1,15 +1,13 @@
 # Toyota Vehicle Manager
 
-Versión de pruebas 0.3.0-beta.5. Gestor y tarjetas para Home Assistant.
+Versión de pruebas 0.3.0-beta.6. Gestor y tarjetas para Home Assistant.
 Utiliza Toyota EU community integration (dominio `toyota`) como origen de datos
 y acceso a Toyota. Repositorio independiente y no oficial.
 
 ## Flujo de desarrollo
 
 GitHub es la fuente de referencia del proyecto. Los cambios se implementan y
-revisan en este repositorio mediante ramas, pruebas y CI. La instalación antigua
-de Helix se conserva sin cambios como referencia histórica de comportamiento.
-No se utiliza como entorno de desarrollo ni como dependencia del nuevo gestor.
+revisan en este repositorio mediante ramas, pruebas y CI. El gestor se desarrolla y distribuye desde este repositorio. No requiere archivos del gestor antiguo de Helix.
 
 La integración Toyota EU (dominio `toyota`) sigue siendo la dependencia de
 comunicación con Toyota. Para desarrollar se usan pruebas automatizadas con
@@ -25,8 +23,10 @@ incluidos la configuración y los registros de entidades.
 
 Tras actualizar, reinicia Home Assistant desde su interfaz. La entrada anterior
 usa la versión de configuración 1 y datos vacíos. Revisa las opciones de cuentas
-y las entidades tras el reinicio. Se conserva la tarjeta
-`custom:toyota-vehicle-card` anterior y se añaden las tarjetas nuevas.
+y las entidades tras el reinicio. La tarjeta anterior
+`custom:toyota-vehicle-card` ya no se carga. Sustitúyela por
+`custom:toyota-garage-card` o `custom:toyota-garage-classic-card` antes de
+actualizar. Retira también cualquier recurso antiguo añadido manualmente.
 Las entidades nuevas pueden tener identificadores distintos. Comprueba los
 paneles y automatizaciones. No envíes órdenes al vehículo durante la validación.
 
@@ -73,7 +73,7 @@ Para gasolina o híbrido con combustible usa `energy_type: fuel`. Puedes indicar
 `manager_busy_entity` y `entity_map` para ajustar identificadores. Si el
 registro no proporciona una imagen, se muestra el icono de sustitución.
 
-## Tarjeta con selector
+## Tarjeta con configuración de cuenta
 
 ```yaml
 type: custom:toyota-garage-card
@@ -82,9 +82,10 @@ account_id: ID_DE_LA_ENTRADA_TOYOTA
 vehicle_id: ID_DEL_DISPOSITIVO
 ```
 
-La selección en pantalla es temporal. El editor permite guardar los valores
-predeterminados y nombres de cuenta. La tarjeta alternativa ofrece acceso a
-entidades nativas y actualización opcional.
+La selección de cuenta y vehículo queda guardada en el editor de la tarjeta.
+Toyota EU debe instalarse por separado. El manifiesto declara `toyota` como
+dependencia de carga. Marketplace no descarga automáticamente la integración
+personalizada de Toyota.
 
 ## Desarrollo y límites
 
